@@ -60,7 +60,26 @@ Cambia la specifica di `PROMPT.md` (lingue e dati, sezioni 2 e 6) e la decisione
   artificial intelligence or machine learning algorithms or models» e l'accesso automatizzato senza chiave API.
   Alternativa proposta: generare i dati sintetici sulla GPU in affitto con un modello open-weight la cui licenza
   permetta di addestrare altri modelli (licenza da verificare), con esercizi verificati dai test; più dataset
-  aperti con licenze permissive. In attesa della scelta dell'utente.
+  aperti con licenze permissive. L'utente ha delegato la scelta («rapporto efficienza/prezzo migliore»).
+- **Piano dati (mia decisione, 14 dicembre 2026; quote da rifinire in G2).** Prima i dati aperti già pronti, che
+  costano zero; la generazione propria solo per ciò che manca.
+  - Codice, ~80–85% del pretraining: `common-pile/stackv2_edu_filtered` (Stack v2 filtrata per valore didattico e
+    ridotta ai repository con licenza aperta della lista Blue Oak; contenuto incluso, senza S3 né accordi; 255 GB
+    UTF-8, 69,6M documenti; linguaggi non elencati sulla scheda: da verificare su un campione). Riserva:
+    `bigcode/the-stack-dedup` (solo licenze permissive, ma con gate HF e termini da accettare dall'utente).
+    Scartata `HuggingFaceTB/stack-edu`: solo identificativi, il contenuto va scaricato da Software Heritage con
+    un accordo SWH/INRIA e credenziali AWS.
+  - Esercizi verificati, ~5–10%: `nvidia/OpenCodeInstruct` (CC BY 4.0, «may be freely used to train models»; 5M
+    esempi Python con unit test e percentuale superata, generati con Qwen2.5-32B-Instruct e Qwen2.5-Coder-32B-
+    Instruct, entrambi Apache-2.0). Si tengono solo gli esempi con tutti i test superati; attribuzione nel README.
+  - Testo tecnico EN/IT, ~5–10%: FineWeb-Edu (EN) e FineWeb-2 `ita_Latn` filtrato per argomenti tecnici
+    (licenze da confermare in G2). Niente quota di matematica dedicata: non serve all'obiettivo coding.
+  - Fase 6: OpenCodeInstruct (Python) più conversazioni generate sulla GPU in affitto con
+    `Qwen/Qwen3-Coder-30B-A3B-Instruct` (Apache-2.0, MoE con ~3B attivi: veloce su una 4090 se quantizzato) per
+    gli altri linguaggi e per le richieste in italiano; codice verificato eseguendo i test in un ambiente isolato.
+  - Decontaminazione n-gram contro HumanEval, MBPP e MultiPL-E su tutto, dati altrui compresi.
+  - Stime, non misure: generazione sintetica 10–20 h di 4090 (4–7 $); pretraining 3–5B token secondo la
+    specifica, durata da ricalcolare col throughput FLA.
 
 ## Decisioni prese in Fase 0 (mie, con motivazione)
 
