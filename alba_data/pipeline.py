@@ -164,14 +164,25 @@ def stage_clean(cfg: dict, gs: list[dict], decontaminate: bool = True) -> None:
     state = {}
     for g in gs:
         d = group_dir(cfg, g)
-        if (d / "stats.json").exists():
-            log(f"clean {g['name']}: done already ({d / 'stats.json'})")
-            continue
-        for p in parts(d):                                    # leftovers of an interrupted run
-            p.unlink()
         need = int((target_tokens(cfg, g) + cfg["val_tokens_per_group"]) * g["cpt"] * cfg["overshoot"])
-        state[g["name"]] = {"g": g, "files": group_files(cfg, g), "next": 0, "need": need,
-                            "inflight": 0, "promised": 0, "stats": Counter(), "per_file": []}
+        st = {"g": g, "files": group_files(cfg, g), "next": 0, "need": need,
+              "inflight": 0, "promised": 0, "stats": Counter(), "per_file": []}
+        if (d / "stats.json").exists():
+            old = json.loads((d / "stats.json").read_text(encoding="utf-8"))
+            if old["counters"].get("kept_chars", 0) >= need or not old["short"] and old["need_chars"] >= need:
+                log(f"clean {g['name']}: done already ({d / 'stats.json'})")
+                continue
+            # Top-up after a larger total_tokens: keep the finished parts, continue with the next unused units.
+            st["stats"].update({k: v for k, v in old["counters"].items() if isinstance(v, int)})
+            st["per_file"] = old["per_file"]
+            st["next"] = 1 + max(int(p.name[5:10]) for p in parts(d))
+            (d / "stats.json").unlink()
+            (d / "drop.json").unlink(missing_ok=True)
+            log(f"clean {g['name']}: topping up {st['stats']['kept_chars'] / 1e6:.0f}M -> {need / 1e6:.0f}M chars")
+        else:
+            for p in parts(d):                                # leftovers of an interrupted run
+                p.unlink()
+        state[g["name"]] = st
     if not state:
         return
     results: list[dict] = []
@@ -196,9 +207,10 @@ def stage_clean(cfg: dict, gs: list[dict], decontaminate: bool = True) -> None:
 
         per_group = max(1, cfg["workers"] // len(state))
         for s in state.values():
-            k = max(1, min(per_group, len(s["files"])))
+            missing = s["need"] - s["stats"]["kept_chars"]
+            k = max(1, min(per_group, len(s["files"]) - s["next"]))
             for _ in range(k):
-                submit(s, math.ceil(s["need"] / k))
+                submit(s, math.ceil(missing / k))
             if s["inflight"] == 0:
                 _finish_group(cfg, s)
         last = time.time()

@@ -194,6 +194,17 @@ deduplicazione, tokenizer, shard, report G2. Legge dal Hub in streaming e si fer
   documenti). Per 160M token servono circa 11 file da 4,8 GB di FineWeb-2: va fatto sulla macchina in affitto.
 - `tests/test_data_pipeline.py`: 7 test offline (filtri, decontaminazione, MinHash, shard, stadi completi).
 
+## RTX 4090 con kernel FLA e budget (14 dicembre 2026, istanza vast.ai 64 core, 103 GB)
+
+- Test su CUDA: 38/38 dopo `0137dbc` (i test di equivalenza esatta girano sui kernel PyTorch; quelli FLA, con
+  tolleranze relative, confrontano FLA e PyTorch su output, stato, gradienti, documenti impacchettati e decode).
+- Throughput (bf16, MTP, checkpointing, seed 0, `reports/throughput/`): PyTorch 4911 token/s; FLA 9523;
+  FLA + `torch.compile` 17.664 (8 × 2048) e 17.405 (4 × 4096); con batch più grandi 19.463 (8 × 4096) e 19.647
+  (16 × 2048), 16,1 GiB, MFU stimata 13%. Curve di loss uguali a PyTorch. Senza checkpointing: memoria esaurita.
+- **Budget scelto dall'utente: 5B token** (`configs/data.yaml`). Stima: ~3 giorni sulla 4090, ~27 $ a 0,37 $/h.
+- Pipeline dati sull'istanza: due problemi trovati e corretti (thread OpenBLAS esauriti con 60 processi; italiano
+  letto da un solo processo per file). La rete verso il Hub è il limite: ~11 MB/s.
+
 ## Prossimo passo
 
 Noleggiare una RTX 4090 con almeno 100 GB di disco e lanciare, nell'ordine:

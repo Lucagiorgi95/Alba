@@ -4,7 +4,7 @@
 # Licences were read on the dataset cards on 2026-12-14 (PROGRESS.md, "Piano dati").
 
 seed: 0
-total_tokens: 4_000_000_000        # PROMPT.md phase 4: 3-5B on a 24 GB GPU; revisit after the FLA throughput run
+total_tokens: 5_000_000_000        # user decision 2026-12-14 (RTX 4090: ~19k tok/s with FLA + compile)
 val_tokens_per_group: 1_000_000    # held-out tokens per group (per programming language / per text source)
 overshoot: 1.3                     # clean this much more than needed, so filters and dedup cannot leave a gap
 workers: 0                         # 0 = all CPU cores
