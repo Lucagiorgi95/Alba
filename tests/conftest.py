@@ -18,8 +18,11 @@ DEVICE = os.environ.get("ALBA_TEST_DEVICE", "cpu")
 
 
 def small_cfg(**kw) -> AlbaConfig:
+    # 8 indexer heads: a block score is a sum of ReLUs, exactly 0 with probability 2^-heads on random weights,
+    # and the QSA top-k breaks exact ties differently on CPU, ROCm and CUDA (reports/01_modello_export.md).
+    # With 2 heads the sparse-path comparisons depended on the device's tie-breaking.
     base = dict(vocab_size=512, hidden_size=64, num_unique_layers=4, num_loops=3, num_attention_heads=2,
-                num_key_value_heads=1, head_dim=32, partial_rotary_factor=0.5, indexer_n_heads=2,
+                num_key_value_heads=1, head_dim=32, partial_rotary_factor=0.5, indexer_n_heads=8,
                 indexer_head_dim=32, indexer_budget=2048, linear_num_key_heads=2, linear_num_value_heads=4,
                 linear_key_head_dim=16, linear_value_head_dim=16, gdn_chunk_size=16, num_experts=4,
                 num_experts_per_tok=2, moe_intermediate_size=32, shared_expert_intermediate_size=32,
