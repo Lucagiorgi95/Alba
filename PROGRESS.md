@@ -39,6 +39,23 @@ Ultimo aggiornamento: 14 dicembre 2026, Fase 1 completata e Gate G1 chiuso per d
   Setup della macchina: `scripts/setup_linux_cuda.sh`; il codice arriva con un `git bundle` via `scp`
   (nessun remote, nessun push).
 
+## Decisione dell'utente: Alba esperta di codice (14 dicembre 2026)
+
+Cambia la specifica di `PROMPT.md` (lingue e dati, sezioni 2 e 6) e la decisione «IT + EN, più codice» della Fase 0.
+
+- **Uso principale: assistente di programmazione in chat** (richiesta → codice e spiegazione), in Ollama.
+- **Molti linguaggi** (Python, JS/TS, Java, C/C++, Go, Rust, SQL, shell, …), non solo Python.
+- **Dati quasi solo codice** (indicativamente ≥ 90%); il resto testo tecnico in inglese e italiano.
+- Conseguenze che decido io (motivazione: seguono dalla scelta dell'utente):
+  - Fase 2: mix di pretraining di codice con licenze permissive e deduplicato, filtrato per qualità; tokenizer
+    BPE addestrato su questo mix (stessa regex Qwen3.5, stesso vocabolario 32768 salvo evidenze contrarie).
+  - Fase 6: instruction tuning su conversazioni di programmazione, con una quota di richieste in italiano.
+  - Valutazione: HumanEval, MBPP e MultiPL-E (più linguaggi) diventano i benchmark principali; HellaSwag & co.
+    restano solo come controllo, la perplexity per lingua diventa perplexity per linguaggio.
+- Rischi segnalati all'utente: con ≥ 90% di codice le richieste in italiano saranno capite peggio di quelle in
+  inglese (la Fase 6 lo attenua solo in parte); molti linguaggi a 150M parametri danno meno profondità in ciascuno.
+- L'addestramento lo esegue Claude sulla GPU in affitto (via SSH); noleggio e pagamento restano all'utente.
+
 ## Decisioni prese in Fase 0 (mie, con motivazione)
 
 - **Training su Windows nativo con PyTorch ROCm (wheel AMD TheRock, famiglia gfx103X)**, non in WSL2:
