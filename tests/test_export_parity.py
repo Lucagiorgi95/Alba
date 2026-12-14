@@ -13,6 +13,23 @@ transformers = pytest.importorskip("transformers")
 from alba.export_hf import build_hf_model, export_hf  # noqa: E402
 
 TOL = 1e-4
+HF_KERNEL_NAMES = ("torch_chunk_gated_delta_rule", "torch_recurrent_gated_delta_rule", "causal_conv1d_fn",
+                   "causal_conv1d_update", "causal_conv1d_forward")
+
+
+@pytest.fixture(autouse=True)
+def hf_torch_kernels(monkeypatch):
+    """The reference is transformers' own PyTorch path. When flash-linear-attention / causal-conv1d are installed
+    (Linux + NVIDIA), transformers dispatches to their Triton kernels, which compute fp32 products in TF32
+    (~1e-3 relative): parity against them is a kernel-accuracy question, not an export one."""
+    import inspect
+
+    from transformers.models.qwen4_moe import modeling_qwen4_moe as mod
+
+    for name in HF_KERNEL_NAMES:
+        fn = getattr(mod, name, None)
+        if fn is not None and hasattr(fn, "__wrapped__"):
+            monkeypatch.setattr(mod, name, inspect.unwrap(fn))
 
 
 def _compare(m: AlbaForCausalLM, hf, ids: torch.Tensor) -> tuple[float, float]:
