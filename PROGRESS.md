@@ -24,6 +24,13 @@ non alla lettera delle soglie (`reports/01_modello_export.md`): **in attesa di d
 - Licenza: **Apache-2.0** per codice e pesi.
 - Pubblicazione: **si decide alla fine** (Fase 8). Niente push né upload senza permesso esplicito.
 
+## Decisioni dell'utente (fine Fase 1, 14 dicembre 2026)
+
+- Gate G1: **fermarsi e valutare**; l'utente legge `reports/01_modello_export.md` prima di decidere come chiuderlo.
+  Nessun lavoro oltre G1 finché non decide.
+- Budget di token: **prima ottimizzare** il training (kernel GDN), misurare il nuovo throughput, poi fissare il budget.
+  Da fare quando l'utente sblocca G1.
+
 ## Decisioni prese in Fase 0 (mie, con motivazione)
 
 - **Training su Windows nativo con PyTorch ROCm (wheel AMD TheRock, famiglia gfx103X)**, non in WSL2:
@@ -122,6 +129,6 @@ py -3.12 scripts/make_random_checkpoint.py --eos-token-id 0 --seed 0 --out check
 
 ## Prossimo passo
 
-In attesa dell'utente: (1) come chiudere G1 (proposta: accettare la correttezza dell'export dimostrata e rinviare
+**Fermo per scelta dell'utente.** In attesa: (1) come chiudere G1 (proposta: accettare la correttezza dell'export dimostrata e rinviare
 le soglie top-1/quantizzazioni a G4); (2) budget di token e tempo, sul throughput misurato (1109 token/s, circa
 96M token al giorno). Dopo: Fase 2 (dati e tokenizer definitivo).
