@@ -30,6 +30,11 @@ non alla lettera delle soglie (`reports/01_modello_export.md`): **in attesa di d
   Nessun lavoro oltre G1 finché non decide.
 - Budget di token: **prima ottimizzare** il training (kernel GDN), misurare il nuovo throughput, poi fissare il budget.
   Da fare quando l'utente sblocca G1.
+- **Training su GPU in affitto** (vast.ai, RTX 4090 a 0,366 $/h), al posto della RX 6700: cambia la decisione
+  «niente cloud» della Fase 0. **Inferenza sempre in locale**: il modello finito si scarica, si esporta in GGUF
+  sul PC e gira in Ollama sulla RX 6700 (già verificato in G1: 180 token/s, 100% GPU).
+  Setup della macchina: `scripts/setup_linux_cuda.sh`; il codice arriva con un `git bundle` via `scp`
+  (nessun remote, nessun push).
 
 ## Decisioni prese in Fase 0 (mie, con motivazione)
 

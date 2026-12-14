@@ -16,6 +16,7 @@ Differences from the official HF module, all invisible to the exported model:
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -465,12 +466,18 @@ class Experts(nn.Module):
         if torch.is_autocast_enabled(x.device.type):
             dt = torch.get_autocast_dtype(x.device.type)
             xs, w_gu, w_dn = xs.to(dt), w_gu.to(dt), w_dn.to(dt)
+        y = None
         if self.use_grouped_mm and x.is_cuda and hasattr(torch, "_grouped_mm"):
-            offs = counts.cumsum(0).to(torch.int32)
-            gu = torch._grouped_mm(xs, w_gu.transpose(-2, -1), offs=offs)
-            g, u = gu.chunk(2, dim=-1)
-            y = torch._grouped_mm(_act(self.act)(g) * u, w_dn.transpose(-2, -1), offs=offs)
-        else:
+            try:
+                offs = counts.cumsum(0).to(torch.int32)
+                gu = torch._grouped_mm(xs, w_gu.transpose(-2, -1), offs=offs)
+                g, u = gu.chunk(2, dim=-1)
+                y = torch._grouped_mm(_act(self.act)(g) * u, w_dn.transpose(-2, -1), offs=offs)
+            except RuntimeError as e:                       # e.g. a GPU arch or dtype this torch build lacks
+                warnings.warn(f"torch._grouped_mm unavailable ({str(e).splitlines()[0]}): looping over experts")
+                self.use_grouped_mm = False
+                y = None
+        if y is None:
             outs, start = [], 0
             for e, n in enumerate(counts.tolist()):
                 if n:
