@@ -67,6 +67,8 @@ def main() -> None:
     gdn = "fla" if args.gdn_backend == "fla" or (args.gdn_backend == "auto" and fla_available()
                                                   and args.device.startswith("cuda")) else "torch"
     if args.compile:
+        torch._dynamo.config.cache_size_limit = 64      # see alba/train.py
+        torch._dynamo.config.accumulated_cache_size_limit = 512
         for layer in list(model.model.layers) + ([model.mtp.layer] if model.mtp is not None else []):
             layer.compile()
     opt = torch.optim.AdamW(model.parameters(), lr=1e-4, fused=args.device.startswith("cuda"))

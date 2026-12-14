@@ -199,6 +199,10 @@ def main() -> None:
         step = state["step"]
         print(f"resumed from {ck} at step {step}", flush=True)
     if cfg["compile"]:
+        # One compiled forward serves 8 layers (GDN/QSA, with and without PLE) x train/eval: past the default limit
+        # of 8 recompilations dynamo silently falls back to eager for the rest (seen on the first 4090 smoke run).
+        torch._dynamo.config.cache_size_limit = 64
+        torch._dynamo.config.accumulated_cache_size_limit = 512
         for layer in list(model.model.layers) + ([model.mtp.layer] if model.mtp is not None else []):
             layer.compile()
 
@@ -225,7 +229,7 @@ def main() -> None:
     params = [p for p in model.parameters() if p.requires_grad]
     logf = open(run / "train.jsonl", "a", encoding="utf-8")
     evalf = open(run / "eval.jsonl", "a", encoding="utf-8")
-    t_last, bad = time.time(), 0
+    t_last, bad, timed = time.time(), 0, 0
     sums, n_acc = torch.zeros(4, device=device), 0
     end = total_steps if a.max_steps is None else min(total_steps, a.max_steps)
     while step < end:
@@ -263,10 +267,11 @@ def main() -> None:
         adamw.zero_grad(set_to_none=True)
         step += 1
         n_acc += 1
+        timed += 1
 
         if step % cfg["log_every"] == 0 or step == end:
             dt = time.time() - t_last
-            toks = n_acc * cfg["batch_tokens"]
+            toks = timed * cfg["batch_tokens"]
             frac = (load / load.sum()).float()
             mean = (sums / n_acc).tolist()
             rec = {"step": step, "tokens": step * cfg["batch_tokens"], "lr": lr,
@@ -278,7 +283,7 @@ def main() -> None:
             logf.write(json.dumps(rec) + "\n")
             logf.flush()
             print(json.dumps(rec), flush=True)
-            t_last = time.time()
+            t_last, timed = time.time(), 0
             sums, n_acc = torch.zeros(4, device=device), 0
 
         if step % cfg["eval_every"] == 0 or step == end:
@@ -286,14 +291,14 @@ def main() -> None:
             evalf.write(json.dumps({"step": step, "tokens": step * cfg["batch_tokens"], **ev}) + "\n")
             evalf.flush()
             print(f"eval step {step}: {ev['_all']:.4f}", flush=True)
-            t_last = time.time()
+            t_last, timed = time.time(), 0
 
         milestone = step % ms_every == 0 or step == total_steps
         if milestone or step % ck_every == 0 or stop["flag"] or step == end:
             name = f"milestone_{step:06d}.pt" if milestone else f"step_{step:06d}.pt"
             save_ckpt(ckdir / name, model, muon, adamw, step, cfg, {"commit": meta["commit"]})
             prune_ckpts(ckdir, cfg["keep_last"])
-            t_last = time.time()
+            t_last, timed = time.time(), 0
         if stop["flag"]:
             print(f"stopped at step {step}", flush=True)
             break
