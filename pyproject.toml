@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alba"
+version = "0.0.1"
+description = "Alba-150M: a looped hybrid Gated DeltaNet / Qwen Sparse Attention MoE language model in the Qwen4 style, exportable to GGUF for Ollama"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+# torch is not listed: install the build for your accelerator first (see scripts/setup_windows_rocm.ps1).
+dependencies = [
+    "transformers>=5.27.1",   # first PyPI release checked with models/qwen4_moe
+    "safetensors>=0.6",
+    "pyyaml>=6.0",
+    "numpy>=2.2",
+    "einops>=0.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "psutil>=5.9"]
+# gguf itself comes from the pinned submodule: pip install --no-deps -e third_party/llama.cpp/gguf-py
+convert = ["sentencepiece>=0.1.98,<0.3.0", "protobuf>=4.21.0,<5.0.0"]
+# Linux + NVIDIA (or ROCm Linux) only: Triton kernels for Gated DeltaNet
+fla = ["flash-linear-attention"]
+
+[tool.setuptools.packages.find]
+include = ["alba*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

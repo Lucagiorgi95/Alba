@@ -25,3 +25,7 @@ models/
 .env
 .DS_Store
 Thumbs.db
+
+# Prebuilt llama.cpp binaries (scripts/setup_windows_rocm.ps1) and local virtual environments
+third_party/bin/
+.venv*/
