@@ -1,7 +1,7 @@
 # Stato di Alba
 
 Ultimo aggiornamento: 14 dicembre 2026, Fase 1 completata e Gate G1 chiuso per decisione dell'utente
-(`reports/01_modello_export.md`). In corso: kernel FLA per la GDN.
+(`reports/01_modello_export.md`). Kernel FLA per la GDN scritti (`1ca6cc8`), da verificare su una GPU NVIDIA.
 
 ## Fatto
 
@@ -140,6 +140,7 @@ py -3.12 scripts/make_random_checkpoint.py --eos-token-id 0 --seed 0 --out check
 
 ## Prossimo passo
 
-Collegare i kernel di flash-linear-attention (GDN a chunk e ricorrente, documenti impacchettati con `cu_seqlens`)
-e `torch.compile` come opzioni; verificarli e misurarli su una 4090 in affitto (istanza con almeno 100 GB);
-poi fissare il budget di token con l'utente e passare alla Fase 2 (dati e tokenizer definitivo).
+Noleggiare una RTX 4090 con almeno 100 GB di disco e lanciare, nell'ordine:
+`bash scripts/setup_linux_cuda.sh`, `ALBA_TEST_DEVICE=cuda python3 -m pytest tests -q` (include `tests/test_fla.py`,
+mai eseguito finora) e `bash scripts/bench_sweep_cuda.sh`. Con i numeri misurati si fissa il budget di token con
+l'utente, poi Fase 2 (dati e tokenizer definitivo). Se i test FLA falliscono, il backend `torch` resta disponibile.
