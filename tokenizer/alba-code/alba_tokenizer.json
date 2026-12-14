@@ -1,0 +1,32 @@
+{
+ "vocab_size": 32768,
+ "sample_chars": {
+  "code-python": 270018429,
+  "code-javascript": 135000324,
+  "code-typescript": 90037633,
+  "code-java": 120006473,
+  "code-cpp": 105000055,
+  "code-c": 60021751,
+  "code-csharp": 75026160,
+  "code-go": 75000570,
+  "code-rust": 60001676,
+  "code-php": 60000899,
+  "code-shell": 45000083,
+  "code-ruby": 30006612,
+  "code-swift": 30001427,
+  "code-markdown": 90000271,
+  "opencodeinstruct": 105003496,
+  "fineweb-edu": 90009044,
+  "fineweb2-ita": 60006622
+ },
+ "config_sha256": "7fcfbc6891185bbae482b69cd00a2474a0e774b60e51b2487c35faaa36abf0fd",
+ "commit": "cc26d38",
+ "seconds": 160.5,
+ "inputs": "alba_data tokenizer stage (configs/data.yaml mix)",
+ "special_token_ids": {
+  "<|endoftext|>": 0,
+  "<|im_start|>": 1,
+  "<|im_end|>": 2
+ },
+ "pre_tokenizer_regex": "(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\\r\\n\\p{L}\\p{N}]?[\\p{L}\\p{M}]+|\\p{N}| ?[^\\s\\p{L}\\p{M}\\p{N}]+[\\r\\n]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+"
+}

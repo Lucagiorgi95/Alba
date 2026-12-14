@@ -38,3 +38,10 @@ G2,2026-12-14,10a8ea2,train_mfu_estimate,0.119,ratio,RTX 4090 (vast.ai),bf16,204
 G2,2026-12-14,0137dbc,pytest_cuda_4090_passed,38,count,RTX 4090 (vast.ai),fp32,-,-,3,0,ALBA_TEST_DEVICE=cuda python3 -m pytest tests
 G2,2026-12-14,11e2ba3,train_tok_per_s_fla_compile,19463.1,tok/s,RTX 4090 (vast.ai),bf16,4096,8,3,0,python3 scripts/bench_train.py --seq 4096 --batch 8 --dtype bf16 --checkpointing --compile --gdn-backend fla --steps 4 --warmup 2 --peak-tflops 165
 G2,2026-12-14,11e2ba3,train_tok_per_s_fla_compile,19647.4,tok/s,RTX 4090 (vast.ai),bf16,2048,16,3,0,python3 scripts/bench_train.py --seq 2048 --batch 16 --dtype bf16 --checkpointing --compile --gdn-backend fla --steps 4 --warmup 2 --peak-tflops 165
+G2,2026-12-15,cc26d38,train_tokens_total,4999.79,M,cpu (vast.ai 64 core),-,-,-,-,0,python -m alba_data all --workers 56 (configs/data.yaml)
+G2,2026-12-15,cc26d38,val_tokens_total,17.02,M,cpu (vast.ai 64 core),-,-,-,-,0,python -m alba_data all --workers 56 (configs/data.yaml)
+G2,2026-12-15,cc26d38,code_token_share,0.900,ratio,cpu (vast.ai 64 core),-,-,-,-,0,python -m alba_data all --workers 56 (configs/data.yaml)
+G2,2026-12-15,cc26d38,docs_removed_benchmark_overlap,1838,count,cpu (vast.ai 64 core),-,-,-,-,0,python -m alba_data all --workers 56 (configs/data.yaml)
+G2,2026-12-15,cc26d38,tokens_per_word_en,1.548,ratio,cpu (vast.ai 64 core),-,-,-,-,0,python -m alba_data all --workers 56 (configs/data.yaml)
+G2,2026-12-15,cc26d38,tokens_per_word_it,1.692,ratio,cpu (vast.ai 64 core),-,-,-,-,0,python -m alba_data all --workers 56 (configs/data.yaml)
+G2,2026-12-15,cc26d38,chars_per_token_python,3.879,ratio,cpu (vast.ai 64 core),-,-,-,-,0,python -m alba_data all --workers 56 (configs/data.yaml)

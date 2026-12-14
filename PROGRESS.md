@@ -249,8 +249,17 @@ la memoria. A 1–2B token per run e 3 seed la matrice della spec richiederebbe 
   riprendere solo se R = 3 perde). Niente suite rapida: a 34M e 200M token HumanEval è a zero, decide la val loss.
 - Stima: circa 10–11 ore di GPU in tutto, dopo la pipeline dei dati.
 
+## Gate G2 superato (15 dicembre 2026)
+
+`reports/02_dati_tokenizer.md`: 4.999,8M token di training e 17,0M di validazione, 90,0% codice, 1838 documenti
+rimossi per sovrapposizione ai benchmark, tokenizer `tokenizer/alba-code` (1,55 token/parola in inglese, 1,69 in
+italiano). Dati del commit `cc26d38`, shard su `/workspace/Alba/data/tokens` dell'istanza. Il filtro italiano nel
+completamento ha tenuto lo 0,27% dei testi, meno dello 0,79–0,95% stimato in Fase 2.
+
+Ablation della Fase 3 avviate subito dopo (00:00 UTC del 15 dicembre, tmux `abl`, `/workspace/logs/ablations.log`).
+
 ## Prossimo passo
 
-1. Sull'istanza: finita la pulizia dell'italiano (quota 4B), rilanciare `run_data.sh` con `a4b5b61`+ per completare
-   tutti i gruppi a 5B, poi dedup, tokenizer, shard e report; scrivere `reports/02_dati_tokenizer.md` (Gate G2).
-2. Fase 3 ridotta (ablation brevi, da decidere sul throughput misurato) e poi il run da 5B token (~3 giorni).
+1. Seguire le ablation (circa 10–11 ore), poi `python scripts/ablations.py summary` e il report G3
+   (`reports/03_ablation.md`). Se R = 3 non batte R = 1 a pari calcolo, portare i numeri all'utente.
+2. Pretraining da 5B token con la config scelta (`configs/train.yaml`, circa 3 giorni).
