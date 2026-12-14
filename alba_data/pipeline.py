@@ -27,7 +27,7 @@ import numpy as np
 from . import decontam
 from .hashing import MinHasher
 from .shards import Shard, ShardWriter
-from .sources import Task, clean_file, init_worker, list_files, stack_shard_languages
+from .sources import Task, clean_file, init_worker, list_files, parquet_row_groups, stack_shard_languages
 
 REPO = Path(__file__).resolve().parents[1]
 EOS_ID = 0
@@ -134,11 +134,25 @@ def stage_decontam_index(cfg: dict) -> None:
 # ---------------------------------------------------------------------------------------------------------------
 # clean
 # ---------------------------------------------------------------------------------------------------------------
-def group_files(cfg: dict, g: dict) -> list[str]:
+ROW_GROUPS_PER_TASK = 64
+
+
+def group_files(cfg: dict, g: dict) -> list[tuple[str, tuple[int, int] | None]]:
+    """Units of work: whole Stack shards (gzip JSON lines), or slices of ROW_GROUPS_PER_TASK parquet row groups,
+    so that one large parquet file is read by many processes at once."""
     if g["kind"] == "stack":
         langs = stack_shard_languages(g["repo"], Path(cfg["paths"]["clean"]) / "_stack_shards.json")
-        return [f for f, lang in sorted(langs.items()) if lang == g["language"]]
-    return list_files(g["repo"], prefix=g.get("prefix", ""), suffix=".parquet")
+        return [(f, None) for f, lang in sorted(langs.items()) if lang == g["language"]]
+    files = list_files(g["repo"], prefix=g.get("prefix", ""), suffix=".parquet")
+    cache = Path(cfg["paths"]["clean"]) / f"_row_groups_{g['name']}.json"
+    if cache.exists():
+        n = json.loads(cache.read_text(encoding="utf-8"))
+    else:
+        n = parquet_row_groups(g["repo"], files)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(n, indent=1), encoding="utf-8")
+    return [(f, (a, min(a + ROW_GROUPS_PER_TASK, n[f]))) for f in files
+            for a in range(0, n[f], ROW_GROUPS_PER_TASK)]
 
 
 def stage_clean(cfg: dict, gs: list[dict], decontaminate: bool = True) -> None:
@@ -172,9 +186,10 @@ def stage_clean(cfg: dict, gs: list[dict], decontaminate: bool = True) -> None:
             s["next"] += 1
             s["inflight"] += 1
             s["promised"] += cap
-            t = Task(group=g["name"], kind=g["kind"], repo=g["repo"], file=s["files"][i], cap_chars=cap,
+            f, rg = s["files"][i]
+            t = Task(group=g["name"], kind=g["kind"], repo=g["repo"], file=f, cap_chars=cap,
                      out=str(group_dir(cfg, g) / f"part-{i:05d}.jsonl.gz"), language=g.get("language", ""),
-                     options=g["options"])
+                     options=g["options"], row_groups=rg)
             pool.apply_async(clean_file, (t,), callback=results.append,
                              error_callback=lambda e, f=t.file: results.append({"error": repr(e), "file": f}))
             return True

@@ -29,6 +29,7 @@ class Task:
     cap_chars: int        # stop once this many characters of kept text are written
     out: str              # jsonl.gz written by the worker
     language: str = ""    # stack: keep only records of this language
+    row_groups: tuple[int, int] | None = None   # parquet: read only row groups [start, stop)
     options: dict = field(default_factory=dict)
 
 
@@ -67,11 +68,25 @@ def stack_shard_languages(repo: str, cache: Path) -> dict[str, str]:
 # ---------------------------------------------------------------------------------------------------------------
 # Record readers: yield (id, text, licence, source, metadata-for-filters)
 # ---------------------------------------------------------------------------------------------------------------
-def _parquet_rows(fh, columns: list[str]) -> Iterator[dict]:
+def _parquet_rows(fh, columns: list[str], row_groups: tuple[int, int] | None = None) -> Iterator[dict]:
     import pyarrow.parquet as pq
 
-    for batch in pq.ParquetFile(fh).iter_batches(batch_size=1024, columns=columns):
+    rg = list(range(*row_groups)) if row_groups else None
+    for batch in pq.ParquetFile(fh).iter_batches(batch_size=1024, columns=columns, row_groups=rg):
         yield from batch.to_pylist()
+
+
+def parquet_row_groups(repo: str, files: list[str]) -> dict[str, int]:
+    """file -> number of row groups (footers only)."""
+    import pyarrow.parquet as pq
+    from concurrent.futures import ThreadPoolExecutor
+
+    def n(f):
+        with hf_open(repo, f) as fh:
+            return pq.ParquetFile(fh).metadata.num_row_groups
+
+    with ThreadPoolExecutor(16) as ex:
+        return dict(zip(files, ex.map(n, files)))
 
 
 def read_stack(t: Task, fh) -> Iterator[tuple]:
@@ -95,7 +110,7 @@ def format_opencodeinstruct(r: dict) -> str:
 
 def read_opencodeinstruct(t: Task, fh) -> Iterator[tuple]:
     cols = ["id", "input", "output", "unit_tests", "average_test_score"]
-    for r in _parquet_rows(fh, cols):
+    for r in _parquet_rows(fh, cols, t.row_groups):
         if float(r["average_test_score"] or 0) < t.options.get("min_test_score", 1.0):
             yield "failed_tests"
             continue
@@ -104,7 +119,7 @@ def read_opencodeinstruct(t: Task, fh) -> Iterator[tuple]:
 
 def read_fineweb(t: Task, fh) -> Iterator[tuple]:
     cols = ["id", "text", "url"] + (["int_score"] if t.kind == "fineweb_edu" else [])
-    for r in _parquet_rows(fh, cols):
+    for r in _parquet_rows(fh, cols, t.row_groups):
         if t.kind == "fineweb_edu" and (r["int_score"] or 0) < t.options.get("min_int_score", 3):
             yield "low_edu_score"
             continue
@@ -178,4 +193,4 @@ def _clean_file(t: Task) -> dict:
                 stats["stopped_at_quota"] = 1
                 break
     stats["kept_chars"] = kept_chars
-    return {"group": t.group, "file": t.file, "cap_chars": t.cap_chars, **stats}
+    return {"group": t.group, "file": t.file, "row_groups": list(t.row_groups or ()), "cap_chars": t.cap_chars, **stats}

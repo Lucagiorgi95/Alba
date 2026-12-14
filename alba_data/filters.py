@@ -93,10 +93,18 @@ def italian_tech_score(text: str) -> tuple[int, int, float]:
             1000.0 * len(strong) / words)
 
 
+# Plain substrings of the strong terms: a document needs IT_MIN_STRONG_DISTINCT of them before the regex can pass
+# it, and `in` on a lowercased string is ~20x faster than the regex (which ran at ~0.7M chars/s per process).
+_IT_STRONG_PLAIN = tuple(t.replace("\\", "") for t in IT_TECH_TERMS if t not in IT_AMBIGUOUS)
+
+
 def italian_tech_reason(text: str) -> str | None:
     r = text_reason(text)
     if r:
         return r
+    low = text.lower()
+    if sum(t in low for t in _IT_STRONG_PLAIN) < IT_MIN_STRONG_DISTINCT:
+        return "not_technical"
     distinct, strong, density = italian_tech_score(text)
     if strong < IT_MIN_STRONG_DISTINCT or density < IT_MIN_STRONG_PER_1000_WORDS or distinct < IT_MIN_DISTINCT:
         return "not_technical"
