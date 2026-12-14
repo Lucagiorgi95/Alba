@@ -176,3 +176,6 @@ Decisione dell'utente (G1 non superato alla lettera). Proposta:
 
 Poi il budget di token e di tempo, che l'utente ha rinviato a dopo la Fase 1: con 1109 token/s servono circa
 10 giorni per 1B di token.
+
+**Esito (14 dicembre 2026, decisione dell'utente):** G1 chiuso. L'export è accettato come corretto; le soglie su
+top-1, Q8_0 e Q4_K_M e la frequenza dei pareggi della top-k QSA si riverificano in G4 sul modello addestrato.

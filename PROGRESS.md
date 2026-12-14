@@ -1,7 +1,7 @@
 # Stato di Alba
 
-Ultimo aggiornamento: 14 dicembre 2026, Fase 1 completata; Gate G1 superato per la correttezza dell'export ma
-non alla lettera delle soglie (`reports/01_modello_export.md`): **in attesa di decisione dell'utente**.
+Ultimo aggiornamento: 14 dicembre 2026, Fase 1 completata e Gate G1 chiuso per decisione dell'utente
+(`reports/01_modello_export.md`). In corso: kernel FLA per la GDN.
 
 ## Fatto
 
@@ -28,6 +28,9 @@ non alla lettera delle soglie (`reports/01_modello_export.md`): **in attesa di d
 
 - Gate G1: **fermarsi e valutare**; l'utente legge `reports/01_modello_export.md` prima di decidere come chiuderlo.
   Nessun lavoro oltre G1 finché non decide.
+- **Gate G1 chiuso (decisione dell'utente, 14 dicembre 2026)**: export accettato come corretto (esatto dove la
+  top-k della QSA non ha pareggi); soglie su top-1, Q8_0 e Q4_K_M e frequenza dei pareggi da riverificare in G4
+  sul modello addestrato. Prossimo lavoro: collegare i kernel FLA della GDN, poi misurare e fissare il budget.
 - Budget di token: **prima ottimizzare** il training (kernel GDN), misurare il nuovo throughput, poi fissare il budget.
   Da fare quando l'utente sblocca G1.
 - **Training su GPU in affitto** (vast.ai, RTX 4090 a 0,366 $/h), al posto della RX 6700: cambia la decisione
@@ -137,6 +140,6 @@ py -3.12 scripts/make_random_checkpoint.py --eos-token-id 0 --seed 0 --out check
 
 ## Prossimo passo
 
-**Fermo per scelta dell'utente.** In attesa: (1) come chiudere G1 (proposta: accettare la correttezza dell'export dimostrata e rinviare
-le soglie top-1/quantizzazioni a G4); (2) budget di token e tempo, sul throughput misurato (1109 token/s, circa
-96M token al giorno). Dopo: Fase 2 (dati e tokenizer definitivo).
+Collegare i kernel di flash-linear-attention (GDN a chunk e ricorrente, documenti impacchettati con `cu_seqlens`)
+e `torch.compile` come opzioni; verificarli e misurarli su una 4090 in affitto (istanza con almeno 100 GB);
+poi fissare il budget di token con l'utente e passare alla Fase 2 (dati e tokenizer definitivo).
