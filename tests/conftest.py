@@ -8,6 +8,10 @@ from pathlib import Path
 import pytest
 import torch
 
+# The equivalence tests check the math at 1e-4 against the PyTorch kernels and the reference; FLA's Triton kernels
+# (TF32 / bf16 products, ~1e-3) have their own relative-tolerance tests in test_fla.py, which pick FLA explicitly.
+os.environ.setdefault("ALBA_GDN_BACKEND", "torch")
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "reference"))

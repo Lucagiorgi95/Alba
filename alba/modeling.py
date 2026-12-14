@@ -16,6 +16,7 @@ Differences from the official HF module, all invisible to the exported model:
 from __future__ import annotations
 
 import math
+import os
 import warnings
 from dataclasses import dataclass, field
 from typing import Any
@@ -259,7 +260,8 @@ class GatedDeltaNet(nn.Module):
         self.in_proj_b = nn.Linear(c.hidden_size, self.hv, bias=False)
         self.in_proj_a = nn.Linear(c.hidden_size, self.hv, bias=False)
         self.force_recurrent = False          # tests: token-by-token kernel everywhere
-        self.backend = "auto"                 # GDN_BACKENDS; auto = FLA on a GPU when it is installed
+        # GDN_BACKENDS; auto = FLA on a GPU when it is installed. ALBA_GDN_BACKEND sets the default (tests: torch)
+        self.backend = os.environ.get("ALBA_GDN_BACKEND", "auto")
 
     def _use_fla(self, x: torch.Tensor) -> bool:
         if self.backend == "torch" or self.force_recurrent:
