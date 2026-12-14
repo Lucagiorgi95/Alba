@@ -186,10 +186,14 @@ def stage_clean(cfg: dict, gs: list[dict], decontaminate: bool = True) -> None:
                 submit(s, math.ceil(s["need"] / k))
             if s["inflight"] == 0:
                 _finish_group(cfg, s)
+        last = time.time()
         while any(s["inflight"] for s in state.values()):
             if not results:
+                if time.time() - last > 3600:                # a crashed worker loses its task: Pool never says so
+                    raise RuntimeError("clean: no file finished for an hour; a worker probably died (see the log)")
                 time.sleep(0.2)
                 continue
+            last = time.time()
             r = results.pop(0)
             if "error" in r:
                 raise RuntimeError(f"clean failed on {r['file']}: {r['error']}")

@@ -5,10 +5,17 @@ Stages: decontam-index, clean, dedup, tokenizer, tokenize, report, all (= every 
 benchmark filter (tests only: the G2 report must come from a decontaminated run)."""
 from __future__ import annotations
 
-import argparse
+import os
+
+# One BLAS/OpenMP thread per process, set before numpy loads: the stages run one process per core, and 60 workers
+# x 64 OpenBLAS threads exhausted the thread limit of the rented container (pool hung on 2026-12-14).
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import argparse  # noqa: E402
 import multiprocessing as mp
 
-from . import pipeline as P
+from . import pipeline as P  # noqa: E402
 
 STAGES = ["decontam-index", "clean", "dedup", "tokenizer", "tokenize", "report"]
 
