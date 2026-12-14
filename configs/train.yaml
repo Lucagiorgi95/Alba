@@ -1,0 +1,37 @@
+# Phase 4 pretraining run (python -m alba.train --config configs/train.yaml). PROMPT.md, phase 4.
+run_name: alba-150m-5b
+model_config: configs/alba-150m.yaml
+model_overrides: {}
+data: data/tokens                 # alba_data shards (manifest.json, train/, val/)
+out_dir: runs
+seed: 0
+device: null                      # null = cuda if available
+
+seq_len: 4096
+batch_tokens: 524288              # 0.5M tokens per optimizer step (128 windows)
+micro_batch: 8                    # 8 x 4096 per forward: 16 GiB on the RTX 4090 with checkpointing + compile
+max_tokens: null                  # null = one pass over the training shards (~5B tokens)
+
+# Muon (2D/3D matrices) + AdamW (the rest) share lr and decoupled weight decay (Moonlight scaling, alba/muon.py)
+lr: 2.0e-3
+weight_decay: 0.1
+muon_momentum: 0.95
+muon_ns_steps: 5
+adam_betas: [0.9, 0.95]
+adam_eps: 1.0e-8
+warmup_frac: 0.01
+decay_frac: 0.2                   # warmup-stable-decay: linear decay over the last 20% of the steps
+final_lr_frac: 0.0
+grad_clip: 1.0
+
+attn_mode: dense                  # QSA sparsity is trained in phase 5
+gdn_backend: auto                 # flash-linear-attention on the GPU
+checkpointing: true
+compile: true
+
+log_every: 10
+eval_every: 200
+eval_windows_per_group: 8         # 8 x 4096 held-out tokens per group
+ckpt_every_frac: 0.01             # rolling checkpoint every 1% of the run (exact resume)
+keep_last: 2
+milestone_every_frac: 0.1         # kept forever: Gate G4 reviews
