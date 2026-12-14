@@ -153,17 +153,18 @@ def init_worker(index_path: str, ngram: int) -> None:
     _INDEX, _NGRAM = (np.load(index_path) if index_path else np.empty(0, np.uint64)), ngram
 
 
-def clean_file(t: Task, retries: int = 3) -> dict:
-    """Filter + decontaminate one file into t.out. Returns counters; re-reads the file from the start on a
-    network error (the partial output is overwritten)."""
+def clean_file(t: Task, retries: int = 6) -> dict:
+    """Filter + decontaminate one file into t.out. Returns counters; re-reads the file from the start on any
+    error (the partial output is overwritten). The Hub's timeouts surface as several exception types (OSError,
+    EOFError, httpx.ReadTimeout, ...), so every exception is retried, with a growing pause."""
     for attempt in range(retries):
         try:
             return _clean_file(t)
-        except (OSError, EOFError) as e:                     # network or truncated stream
+        except Exception as e:  # noqa: BLE001
             if attempt == retries - 1:
                 raise
-            time.sleep(5 * (attempt + 1))
-            print(f"retry {t.file}: {e}", flush=True)
+            time.sleep(min(300, 15 * 2 ** attempt))
+            print(f"retry {attempt + 1}/{retries - 1} {t.file} {t.row_groups or ''}: {e!r}", flush=True)
     raise AssertionError
 
 
