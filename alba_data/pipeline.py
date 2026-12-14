@@ -176,7 +176,7 @@ def stage_clean(cfg: dict, gs: list[dict], decontaminate: bool = True) -> None:
                 continue
             # Top-up after a larger total_tokens: keep the finished parts, first continue the units that stopped at
             # their quota (skipping the records already read), then take the next unused units.
-            st["stats"].update({k: v for k, v in old["counters"].items() if isinstance(v, int)})
+            st["stats"].update({k: v for k, v in old["counters"].items() if isinstance(v, int) and k != "skip"})
             st["per_file"] = old["per_file"]
             st["next"] = 1 + max(int(p.name[5:10]) for p in parts(d))
             st["resume"] = resumable(st["files"], old["per_file"])
@@ -238,7 +238,7 @@ def stage_clean(cfg: dict, gs: list[dict], decontaminate: bool = True) -> None:
             s["inflight"] -= 1
             s["promised"] -= r.pop("cap_chars")
             s["per_file"].append(r)
-            s["stats"].update({k: v for k, v in r.items() if isinstance(v, int)})
+            s["stats"].update({k: v for k, v in r.items() if isinstance(v, int) and k != "skip"})
             # Whatever is neither written nor promised to a running task goes to the next file.
             missing = s["need"] - s["stats"]["kept_chars"] - s["promised"]
             if missing > 0:
@@ -493,7 +493,7 @@ def stage_report(cfg: dict, gs: list[dict], samples_per_group: int = 2, sample_c
         dd = json.loads((d / "drop.json").read_text(encoding="utf-8"))
         m = manifest["groups"].get(g["name"], {})
         counters = cs["counters"]
-        reasons = {k: v for k, v in counters.items() if k not in ("read", "kept", "kept_chars")}
+        reasons = {k: v for k, v in counters.items() if k not in ("read", "kept", "kept_chars", "skip")}
         rows.append({"group": g["name"], "share": g["share"], "read": counters.get("read", 0),
                      "kept_after_filters": counters.get("kept", 0), "drop_reasons": reasons,
                      "benchmark_overlap": counters.get("benchmark_overlap", 0),
