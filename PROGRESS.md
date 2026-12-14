@@ -55,6 +55,12 @@ Cambia la specifica di `PROMPT.md` (lingue e dati, sezioni 2 e 6) e la decisione
 - Rischi segnalati all'utente: con ≥ 90% di codice le richieste in italiano saranno capite peggio di quelle in
   inglese (la Fase 6 lo attenua solo in parte); molti linguaggi a 150M parametri danno meno profondità in ciascuno.
 - L'addestramento lo esegue Claude sulla GPU in affitto (via SSH); noleggio e pagamento restano all'utente.
+- **Dati sintetici: niente output di Claude come dati di addestramento tramite abbonamento.** I Consumer Terms
+  di Anthropic (in vigore dall'8 ottobre 2025, sezione 3) vietano di usare i servizi «to develop or train any
+  artificial intelligence or machine learning algorithms or models» e l'accesso automatizzato senza chiave API.
+  Alternativa proposta: generare i dati sintetici sulla GPU in affitto con un modello open-weight la cui licenza
+  permetta di addestrare altri modelli (licenza da verificare), con esercizi verificati dai test; più dataset
+  aperti con licenze permissive. In attesa della scelta dell'utente.
 
 ## Decisioni prese in Fase 0 (mie, con motivazione)
 
