@@ -222,6 +222,19 @@ deduplicazione, tokenizer, shard, report G2. Legge dal Hub in streaming e si fer
   token/s, 16,5 GiB, carico degli esperti tra 0,35 e 1,9 della media. Dynamo superava il limite di 8 ricompilazioni
   e tornava in eager: limite alzato a 64.
 
+## Fase 3 ridotta: decisione mia (14 dicembre 2026)
+
+Proxy a hidden 256 (`configs/ablations.yaml`): 25,6M parametri unici esclusa l'embedding dei token, 34,0M in tutto.
+Misura sulla 4090 (commit `6e64f6d`, seed 0, dati di prova): 40,9k token/s a 16 × 4096, 13 GiB; 32 × 4096 esaurisce
+la memoria. A 1–2B token per run e 3 seed la matrice della spec richiederebbe settimane di GPU, quindi:
+- 200M token per run (6 volte i parametri del proxy); 3 seed solo su R = 3 contro R = 1, la scelta che può fermare
+  il pretraining; R = 1 anche a pari calcolo (328M token: rapporto 1,64 stimato con 6 × parametri attivi, più
+  basso del 2,4 del modello pieno perché sul proxy pesano testa e MTP); un seed per 7:1, PLE spento, MTP spento.
+- Esclusi, con motivo: solo GDN (il nucleo deve contenere gruppi [GDN…, QSA] interi, vincolo dell'export
+  periodico); R = 2 e 4, basi PLE 17k/66k, MoE contro denso e init 1/√R (non implementati o secondari: da
+  riprendere solo se R = 3 perde). Niente suite rapida: a 34M e 200M token HumanEval è a zero, decide la val loss.
+- Stima: circa 10–11 ore di GPU in tutto, dopo la pipeline dei dati.
+
 ## Prossimo passo
 
 1. Sull'istanza: finita la pulizia dell'italiano (quota 4B), rilanciare `run_data.sh` con `a4b5b61`+ per completare
