@@ -1,0 +1,36 @@
+{
+ "env": {
+  "python": "3.12.3",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "torch": "2.13.0a0+rocm7.13.0a20260421",
+  "cuda": null,
+  "hip": "7.13.26154",
+  "cpu_threads": 6,
+  "accelerator": {
+   "name": "AMD Radeon RX 6700",
+   "arch": "gfx1031",
+   "memory_GiB": 9.98,
+   "compute_units": 18
+  },
+  "ram_GiB": 15.9
+ },
+ "train_step": {
+  "device": "cuda",
+  "dtype": "fp32",
+  "batch": 1,
+  "seq": 512,
+  "loops": 3,
+  "seed": 0,
+  "steps_timed": 3,
+  "step_seconds_min": 1.445,
+  "step_seconds_mean": 1.486,
+  "tokens_per_s": 354.3,
+  "lm_loss_first_timed": 10.247,
+  "loss_finite": true,
+  "active_compute_params_M": 180.3,
+  "model_tflops_per_s_estimate": 0.383,
+  "peak_mem_GiB": 6.41,
+  "matmul_peak_tflops_measured": 9.64,
+  "mfu_vs_measured_matmul_estimate": 0.0397
+ }
+}

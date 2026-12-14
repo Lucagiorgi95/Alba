@@ -1,0 +1,65 @@
+{
+ "gdn_chunk_vs_recurrent_max_abs_diff": 2.980232238769531e-07,
+ "model_gdn_modes_max_abs_diff": 8.847564458847046e-07,
+ "qsa_vs_dense_under_budget_max_abs_diff": 0.0,
+ "qsa_sparse": {
+  "budget_tokens": 16,
+  "block": 4,
+  "context": 96,
+  "max_tokens_attended": 19,
+  "limit_budget_plus_tail": 19,
+  "dense_rows_before_budget": true,
+  "causal": true,
+  "forward_finite": true
+ },
+ "loop_vs_unrolled_max_abs_diff": 0.0,
+ "unrolled_layers": 12,
+ "unrolled_ple_layers": [
+  1
+ ],
+ "ple_hash_vectorised_vs_llamacpp_scalar_mismatches": 0,
+ "ple_head_vocab_sizes": [
+  33013,
+  33023,
+  33029,
+  33037,
+  "..."
+ ],
+ "ple_multipliers_fit_int63": true,
+ "params_without_lm_grad": [
+  "index_qk_proj",
+  "k_layernorm",
+  "layers.1.ple.norm_conv.weight",
+  "q_layernorm"
+ ],
+ "indexer_gets_grad_from_kl": true,
+ "losses_small_model": {
+  "lm_loss": 6.239,
+  "mtp_loss": 6.2333,
+  "indexer_kl": 0.6872,
+  "loss": 8.7971
+ },
+ "alba_150m": {
+  "buckets": {
+   "embedding (tied)": 20.972,
+   "gdn": 19.876,
+   "moe_shared_router": 4.511,
+   "moe_routed_experts": 70.779,
+   "hyper_connections": 7.171,
+   "ple_table": 21.176,
+   "ple_proj": 2.066,
+   "qsa_attention": 2.622,
+   "qsa_indexer": 0.82,
+   "mtp": 13.211
+  },
+  "inference_total": 149.992,
+  "mtp": 13.211,
+  "training_total": 163.203,
+  "active_unique_per_token": 75.732,
+  "active_compute_per_token": 180.296,
+  "unrolled_total": 360.724
+ },
+ "build_seconds_full": 1.4,
+ "yaml_config_inference_M": 149.992,
+ "yaml_matches_reference_defaults": true
+}

@@ -7,13 +7,15 @@ embedding n-gram, hyper-connections e multi-token prediction. In più usa un loo
 
 ## Stato
 
-Specifica, config e implementazione di riferimento sono pronte; il training non è ancora iniziato.
+Specifica, config e implementazione di riferimento sono pronte; Fase 0 completata (`reports/00_ambiente.md`).
+Il training non è ancora iniziato.
 Dettagli in `PROGRESS.md`.
 
 ## Come iniziare
 
-1. Apri questa cartella in un terminale e avvia Claude Code.
-2. Incolla il contenuto di `PROMPT.md`, oppure scrivi: «Leggi PROMPT.md e inizia dalla Fase 0».
+1. Prepara l'ambiente (Windows + GPU AMD RDNA2): `powershell -ExecutionPolicy Bypass -File scripts\setup_windows_rocm.ps1`.
+2. Apri questa cartella in un terminale e avvia Claude Code.
+3. Incolla il contenuto di `PROMPT.md`, oppure scrivi: «Leggi PROMPT.md e inizia dalla Fase 0».
 
 ## Struttura
 
@@ -26,6 +28,8 @@ Dettagli in `PROGRESS.md`.
 | `reference/` | Implementazione di riferimento, test e benchmark |
 | `reports/` | Report dei benchmark per fase |
 | `scripts/ollama/Modelfile` | Template per Ollama |
+| `scripts/bench_env.py`, `scripts/setup_windows_rocm.ps1` | Audit e benchmark dell'ambiente, setup riproducibile |
+| `third_party/llama.cpp` | llama.cpp come submodule, fissato a b13267 |
 
 ## Architettura in breve
 
@@ -41,4 +45,4 @@ Dettagli in `PROGRESS.md`.
 
 ## Licenza
 
-Da definire.
+Apache-2.0 per codice e pesi: vedi `LICENSE`.

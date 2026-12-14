@@ -1,0 +1,22 @@
+{
+ "config": "alba-150m.yaml",
+ "overrides": {},
+ "buckets": {
+  "embedding (tied)": 20.972,
+  "gdn": 19.876,
+  "moe_shared_router": 4.511,
+  "moe_routed_experts": 70.779,
+  "hyper_connections": 7.171,
+  "ple_table": 21.176,
+  "ple_proj": 2.066,
+  "qsa_attention": 2.622,
+  "qsa_indexer": 0.82,
+  "mtp": 13.211
+ },
+ "inference_total": 149.992,
+ "mtp": 13.211,
+ "training_total": 163.203,
+ "active_unique_per_token": 75.732,
+ "active_compute_per_token": 180.296,
+ "unrolled_total": 360.724
+}
