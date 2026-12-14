@@ -1,0 +1,41 @@
+{
+ "exp": "lm",
+ "variant": "L4_R1_PLE",
+ "steps": 250,
+ "tokens_seen": 256000,
+ "unique_params": 2614136,
+ "active_compute_per_token": 1174392,
+ "val_loss_nats": 1.9461,
+ "val_bpc": 2.8076,
+ "train_seconds": 128.6,
+ "train_tokens_per_s": 1990.3,
+ "curve": [
+  [
+   0,
+   5.5434
+  ],
+  [
+   50,
+   2.948
+  ],
+  [
+   100,
+   2.2567
+  ],
+  [
+   150,
+   1.956
+  ],
+  [
+   200,
+   1.8877
+  ],
+  [
+   249,
+   1.8449
+  ]
+ ],
+ "config": {
+  "num_loops": 1
+ }
+}

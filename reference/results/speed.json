@@ -1,0 +1,30 @@
+{
+ "threads": 2,
+ "rss_after_build_MB": 1183,
+ "prefill_T512_B1": {
+  "R=1": {
+   "seconds": 0.72,
+   "tokens_per_s": 707.9
+  },
+  "R=2": {
+   "seconds": 1.38,
+   "tokens_per_s": 369.9
+  },
+  "R=3": {
+   "seconds": 2.04,
+   "tokens_per_s": 251.1
+  },
+  "R=4": {
+   "seconds": 2.66,
+   "tokens_per_s": 192.5
+  }
+ },
+ "rss_after_forward_MB": 1336,
+ "train_step_T256_B1_R3": {
+  "seconds": 6.44,
+  "tokens_per_s": 39.7,
+  "lm_loss_at_init": 10.276,
+  "ln_vocab": 10.397
+ },
+ "rss_peak_MB": 5746
+}

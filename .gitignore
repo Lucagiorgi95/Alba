@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Dati, checkpoint e modelli: troppo grandi per git (pesi su Hugging Face Hub o Git LFS)
+data/
+checkpoints/
+runs/
+wandb/
+outputs/
+models/
+*.safetensors
+*.pt
+*.pth
+*.gguf
+*.npy
+*.arrow
+
+# Segreti e sistema
+.env
+.DS_Store
+Thumbs.db

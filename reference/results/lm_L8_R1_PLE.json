@@ -1,0 +1,42 @@
+{
+ "exp": "lm",
+ "variant": "L8_R1_PLE",
+ "steps": 250,
+ "tokens_seen": 256000,
+ "unique_params": 4833008,
+ "active_compute_per_token": 2213616,
+ "val_loss_nats": 2.0005,
+ "val_bpc": 2.886,
+ "train_seconds": 265.0,
+ "train_tokens_per_s": 966.0,
+ "curve": [
+  [
+   0,
+   5.544
+  ],
+  [
+   50,
+   3.0818
+  ],
+  [
+   100,
+   2.3536
+  ],
+  [
+   150,
+   2.0559
+  ],
+  [
+   200,
+   1.9536
+  ],
+  [
+   249,
+   1.8855
+  ]
+ ],
+ "config": {
+  "num_unique_layers": 8,
+  "num_loops": 1
+ }
+}

@@ -1,0 +1,11 @@
+# Fine riga LF nei sorgenti: la repo si usa sia da Windows sia da WSL2/Linux
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binari
+*.gguf binary
+*.safetensors binary
+*.pt binary
+*.png binary
+*.jpg binary
