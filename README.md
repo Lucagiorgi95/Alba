@@ -29,6 +29,7 @@ Dettagli in `PROGRESS.md`.
 | `alba/` | Modello di training (loop, kernel PyTorch, cache), export HF srotolato, checkpoint |
 | `tests/` | Equivalenze numeriche permanenti (`pytest`), parità con transformers ufficiale |
 | `tokenizer/` | Addestramento del tokenizer BPE byte-level (pre-tokenizer Qwen3.5) |
+| `alba_data/`, `configs/data.yaml` | Pipeline dei dati della Fase 2 (`python -m alba_data all`): filtri, decontaminazione, deduplicazione, tokenizer, shard |
 | `reports/` | Report dei benchmark per fase |
 | `scripts/ollama/Modelfile` | Template per Ollama |
 | `scripts/bench_env.py`, `scripts/setup_windows_rocm.ps1` | Audit e benchmark dell'ambiente, setup riproducibile |

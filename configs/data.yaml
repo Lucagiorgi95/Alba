@@ -1,0 +1,79 @@
+# Phase 2: pretraining data mix for Alba (coding assistant, >= 90% code and code-adjacent text).
+# Run: python -m alba_data all --config configs/data.yaml   (stages: decontam-index, clean, dedup, tokenizer,
+# tokenize, report; see alba_data/__main__.py). Shares are fractions of total_tokens and must sum to 1.
+# Licences were read on the dataset cards on 2026-12-14 (PROGRESS.md, "Piano dati").
+
+seed: 0
+total_tokens: 4_000_000_000        # PROMPT.md phase 4: 3-5B on a 24 GB GPU; revisit after the FLA throughput run
+val_tokens_per_group: 1_000_000    # held-out tokens per group (per programming language / per text source)
+overshoot: 1.3                     # clean this much more than needed, so filters and dedup cannot leave a gap
+workers: 0                         # 0 = all CPU cores
+
+paths:
+  clean: data/clean
+  tokens: data/tokens
+  report: reports/g2
+
+tokenizer:
+  out: tokenizer/alba-code
+  vocab_size: 32768
+  sample_chars: 1_500_000_000      # training text for the BPE, drawn in the mix proportions
+
+decontam:
+  ngram: 13                        # word 13-grams, as in the GPT-3 / Llama contamination checks
+  max_problems: 2                  # an n-gram in 3+ different benchmark problems is boilerplate, not a leak
+  benchmarks:                      # prompts, reference solutions and tests of every split
+    humaneval: openai/openai_humaneval                  # MIT
+    mbpp: google-research-datasets/mbpp                 # CC BY 4.0
+    multipl_e: nuprl/MultiPL-E                          # MIT; humaneval-* and mbpp-* for the languages below
+  multipl_e_languages: [cpp, cs, go, java, js, php, rb, rs, sh, swift, ts]
+
+dedup:
+  shingle: 5                       # word 5-grams
+  num_perm: 128
+  bands: 16                        # 16 bands x 8 rows: pairs above ~0.7 Jaccard collide
+  max_shingles: 20000
+
+sources:
+  stack:
+    # Stack v2, educational-classifier filtered (Stack-Edu), restricted to openly licensed repositories
+    # (Blue Oak Council list). Text included in the files: no Software Heritage agreement needed.
+    repo: common-pile/stackv2_edu_filtered
+    licence: "per file, openly licensed (metadata.license); keep attribution per the original licences"
+    chars_per_token: 3.5           # estimate used only to decide how much to clean
+    languages:                     # share of total_tokens per programming language (Markdown = docs, READMEs)
+      Python: 0.18
+      JavaScript: 0.09
+      TypeScript: 0.06
+      Java: 0.08
+      C++: 0.07
+      C: 0.04
+      C#: 0.05
+      Go: 0.05
+      Rust: 0.04
+      PHP: 0.04
+      Shell: 0.03
+      Ruby: 0.02
+      Swift: 0.02
+      Markdown: 0.06
+  opencodeinstruct:
+    # Python exercises with unit tests, generated with Qwen2.5(-Coder)-32B-Instruct (Apache-2.0).
+    repo: nvidia/OpenCodeInstruct
+    licence: "CC BY 4.0 (attribution required)"
+    share: 0.07
+    min_test_score: 1.0            # keep only samples whose generated tests all pass
+    chars_per_token: 3.5
+  fineweb_edu:
+    repo: HuggingFaceFW/fineweb-edu
+    licence: "ODC-By 1.0; Common Crawl terms of use"
+    prefix: sample/10BT/
+    share: 0.06
+    min_int_score: 3
+    chars_per_token: 4.3
+  fineweb2_ita:
+    # Italian web text kept only when it is about computing (alba_data/filters.py: italian_tech).
+    repo: HuggingFaceFW/fineweb-2
+    licence: "ODC-By 1.0; Common Crawl terms of use"
+    prefix: data/ita_Latn/train/
+    share: 0.04
+    chars_per_token: 4.3

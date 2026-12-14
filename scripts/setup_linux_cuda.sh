@@ -16,7 +16,7 @@ if ! "$PY" -c "import torch, sys; sys.exit(0 if torch.cuda.is_available() else 1
     echo "PyTorch with CUDA not found: installing the cu128 wheels"
     "$PY" -m pip install --upgrade torch --index-url https://download.pytorch.org/whl/cu128
 fi
-"$PY" -m pip install --quiet -e ".[dev,fla]"
+"$PY" -m pip install --quiet -e ".[dev,fla,data]"
 
 "$PY" - <<'EOF'
 import json, platform, torch, transformers

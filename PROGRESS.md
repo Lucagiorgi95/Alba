@@ -180,9 +180,24 @@ py -3.12 scripts/make_random_checkpoint.py --eos-token-id 0 --seed 0 --out check
 - La wheel ROCm è una nightly di staging (aprile 2026): non testata ufficialmente su gfx1031. Ha superato il
   probe e i passi di training del riferimento, ma va sorvegliata nei run lunghi.
 
+## Fase 2: pipeline dei dati scritta (14 dicembre 2026)
+
+`alba_data/` con `configs/data.yaml`; `python -m alba_data all` esegue: indice di decontaminazione, pulizia,
+deduplicazione, tokenizer, shard, report G2. Legge dal Hub in streaming e si ferma alla quota di ogni file.
+- Prova locale a 3M token (seed 0, `--root` nello scratchpad, `--workers 8`): 17 gruppi puliti in 25 s,
+  tokenizer e shard scritti, report generato. Misure della prova, non del run vero.
+- Decontaminazione: indice di 13-gram da HumanEval, MBPP e MultiPL-E (1138 problemi). La prima versione segnava
+  il 7% degli esercizi OpenCodeInstruct per sequenze di numeri e cicli comuni (diagnosi su 3000 esempi); escludendo
+  le finestre con meno di 5 parole informative si scende allo 0,1%, e i casi rimasti sono veri quasi-duplicati
+  (conversione in numeri romani = MBPP 958).
+- Filtro italiano tecnico: termini «forti» e ambigui separati; passa lo 0,79–0,95% dei testi (misurato su 15k e 20k
+  documenti). Per 160M token servono circa 11 file da 4,8 GB di FineWeb-2: va fatto sulla macchina in affitto.
+- `tests/test_data_pipeline.py`: 7 test offline (filtri, decontaminazione, MinHash, shard, stadi completi).
+
 ## Prossimo passo
 
 Noleggiare una RTX 4090 con almeno 100 GB di disco e lanciare, nell'ordine:
 `bash scripts/setup_linux_cuda.sh`, `ALBA_TEST_DEVICE=cuda python3 -m pytest tests -q` (include `tests/test_fla.py`,
-mai eseguito finora) e `bash scripts/bench_sweep_cuda.sh`. Con i numeri misurati si fissa il budget di token con
-l'utente, poi Fase 2 (dati e tokenizer definitivo). Se i test FLA falliscono, il backend `torch` resta disponibile.
+mai eseguito finora), `bash scripts/bench_sweep_cuda.sh`, poi `python3 -m alba_data all` (in `tmux`, su CPU,
+mentre la GPU è libera). Con il throughput misurato si conferma `total_tokens` (ora 4B; il tokenizer e gli shard
+vanno rifatti se cambia molto) e si scrive il report G2. Se i test FLA falliscono, il backend `torch` resta.
