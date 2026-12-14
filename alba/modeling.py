@@ -27,6 +27,18 @@ from torch.utils.checkpoint import checkpoint
 
 from .config import AlbaConfig
 
+try:    # Triton kernels of flash-linear-attention: Linux + NVIDIA/AMD GPU only (`pip install -e ".[fla]"`)
+    from fla.ops.gated_delta_rule import chunk_gated_delta_rule as _fla_chunk
+    from fla.ops.gated_delta_rule import fused_recurrent_gated_delta_rule as _fla_recurrent
+except Exception:  # ImportError on Windows/CPU, or a Triton/driver problem: the PyTorch kernels stay available
+    _fla_chunk = _fla_recurrent = None
+
+GDN_BACKENDS = ("auto", "torch", "fla")
+
+
+def fla_available() -> bool:
+    return _fla_chunk is not None
+
 # A decay this negative zeroes the carried state (exp(-60) ~ 1e-26) while keeping fp32 cumsums exact enough.
 DOC_RESET_LOG_DECAY = -60.0
 
@@ -247,6 +259,16 @@ class GatedDeltaNet(nn.Module):
         self.in_proj_b = nn.Linear(c.hidden_size, self.hv, bias=False)
         self.in_proj_a = nn.Linear(c.hidden_size, self.hv, bias=False)
         self.force_recurrent = False          # tests: token-by-token kernel everywhere
+        self.backend = "auto"                 # GDN_BACKENDS; auto = FLA on a GPU when it is installed
+
+    def _use_fla(self, x: torch.Tensor) -> bool:
+        if self.backend == "torch" or self.force_recurrent:
+            return False
+        if self.backend == "fla":
+            if not fla_available() or x.device.type != "cuda":
+                raise RuntimeError("gdn backend 'fla' needs flash-linear-attention and a GPU")
+            return True
+        return fla_available() and x.device.type == "cuda"
 
     def forward(self, x: torch.Tensor, state: dict | None = None, seq_idx: torch.Tensor | None = None):
         B, T, _ = x.shape
@@ -261,19 +283,46 @@ class GatedDeltaNet(nn.Module):
         v = v.reshape(B, T, self.hv, self.dv)
         beta = b.sigmoid()
         g = -self.A_log.float().exp() * F.softplus(a.float() + self.dt_bias)
-        if seq_idx is not None:
-            start = F.pad(seq_idx[:, 1:] != seq_idx[:, :-1], (1, 0), value=False)
-            g = g + start[..., None].float() * DOC_RESET_LOG_DECAY
         init = None if state is None else state.get("rec")
-        with torch.autocast(device_type=x.device.type, enabled=False):
-            if self.force_recurrent or (state is not None and T == 1):
-                o, S = recurrent_gated_delta_rule(q, k, v, g, beta, init)
-            else:
-                o, S = chunk_gated_delta_rule(q, k, v, g, beta, self.chunk_size, init)
+        if self._use_fla(x):
+            o, S = self._fla(q, k, v, g, beta, init, state is not None, seq_idx)
+        else:
+            if seq_idx is not None:
+                start = F.pad(seq_idx[:, 1:] != seq_idx[:, :-1], (1, 0), value=False)
+                g = g + start[..., None].float() * DOC_RESET_LOG_DECAY
+            o, S = self._torch(q, k, v, g, beta, init, state is not None and T == 1)
         if state is not None:
             state["conv"], state["rec"] = conv_state.detach(), S.detach()
         o = self.norm(o.reshape(-1, self.dv), z.reshape(-1, self.dv)).reshape(B, T, self.value_dim)
         return self.out_proj(o)
+
+    def _fla(self, q, k, v, g, beta, init, want_state: bool, seq_idx):
+        """flash-linear-attention: same math (L2-normed q/k, scale Dk^-0.5, GVA, [N, Hv, Dk, Dv] state).
+        Packed documents become variable-length sequences (cu_seqlens) instead of a decay reset."""
+        B, T = q.shape[:2]
+        dt = torch.get_autocast_dtype("cuda") if torch.is_autocast_enabled("cuda") else v.dtype
+        q, k, v, beta = (t.to(dt) for t in (q, k, v, beta))
+        with torch.autocast(device_type="cuda", enabled=False):
+            if init is not None and T == 1:
+                o, S = _fla_recurrent(q, k, v, g=g, beta=beta, scale=self.dk ** -0.5, initial_state=init,
+                                      output_final_state=True, use_qk_l2norm_in_kernel=True)
+                return o, S
+            if seq_idx is None:
+                return _fla_chunk(q, k, v, g, beta, scale=self.dk ** -0.5, initial_state=init,
+                                  output_final_state=want_state, use_qk_l2norm_in_kernel=True)
+            if init is not None:
+                raise ValueError("seq_idx (packed documents) is a training feature: no cache allowed")
+            starts = F.pad(seq_idx[:, 1:] != seq_idx[:, :-1], (1, 0), value=True).reshape(-1)
+            cu = torch.cat([starts.nonzero().reshape(-1), starts.new_tensor([B * T], dtype=torch.long)])
+            flat = [t.reshape(1, B * T, *t.shape[2:]) for t in (q, k, v, g, beta)]
+            o, S = _fla_chunk(*flat, scale=self.dk ** -0.5, use_qk_l2norm_in_kernel=True, cu_seqlens=cu)
+            return o.reshape(B, T, *o.shape[2:]), S
+
+    def _torch(self, q, k, v, g, beta, init, decode: bool):
+        with torch.autocast(device_type=q.device.type, enabled=False):
+            if self.force_recurrent or decode:
+                return recurrent_gated_delta_rule(q, k, v, g, beta, init)
+            return chunk_gated_delta_rule(q, k, v, g, beta, self.chunk_size, init)
 
 
 # ======================================================================================================
@@ -888,6 +937,13 @@ class AlbaForCausalLM(nn.Module):
         for m in self.modules():
             if isinstance(m, GatedDeltaNet):
                 m.force_recurrent = flag
+
+    def set_gdn_backend(self, name: str) -> None:
+        if name not in GDN_BACKENDS:
+            raise ValueError(f"gdn backend must be one of {GDN_BACKENDS}")
+        for m in self.modules():
+            if isinstance(m, GatedDeltaNet):
+                m.backend = name
 
     def set_grouped_mm(self, flag: bool) -> None:
         for m in self.modules():

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from alba.config import load_config, load_yaml_section  # noqa: E402
-from alba.modeling import AlbaForCausalLM, param_report  # noqa: E402
+from alba.modeling import GDN_BACKENDS, AlbaForCausalLM, fla_available, param_report  # noqa: E402
 
 DTYPES = {"fp32": torch.float32, "fp16": torch.float16, "bf16": torch.bfloat16}
 
@@ -51,6 +51,9 @@ def main() -> None:
     ap.add_argument("--checkpointing", action="store_true")
     ap.add_argument("--no-mtp", action="store_true")
     ap.add_argument("--attn-mode", choices=["dense", "sparse"], default="dense")
+    ap.add_argument("--gdn-backend", choices=GDN_BACKENDS, default="auto",
+                    help="auto = flash-linear-attention on a GPU when installed, else PyTorch")
+    ap.add_argument("--compile", action="store_true", help="torch.compile each decoder layer (needs Triton)")
     ap.add_argument("--peak-tflops", type=float, default=18.3,
                     help="measured fp16 GEMM TFLOP/s of the device (G0) for the MFU estimate")
     ap.add_argument("--seed", type=int, default=0)
@@ -60,6 +63,12 @@ def main() -> None:
     cfg = load_config(eos_token_id=0)
     model = AlbaForCausalLM(cfg).to(args.device).train()
     model.model.gradient_checkpointing = args.checkpointing
+    model.set_gdn_backend(args.gdn_backend)
+    gdn = "fla" if args.gdn_backend == "fla" or (args.gdn_backend == "auto" and fla_available()
+                                                  and args.device.startswith("cuda")) else "torch"
+    if args.compile:
+        for layer in list(model.model.layers) + ([model.mtp.layer] if model.mtp is not None else []):
+            layer.compile()
     opt = torch.optim.AdamW(model.parameters(), lr=1e-4, fused=args.device.startswith("cuda"))
     dt = DTYPES[args.dtype]
     clip = load_yaml_section("training")["grad_clip"]
@@ -91,7 +100,7 @@ def main() -> None:
     res = {"device": torch.cuda.get_device_name() if args.device.startswith("cuda") else "cpu",
            "torch": torch.__version__, "dtype": args.dtype, "seq": args.seq, "batch": args.batch,
            "loops": cfg.num_loops, "checkpointing": args.checkpointing, "mtp": not args.no_mtp,
-           "attn_mode": args.attn_mode, "steps": args.steps, "seed": args.seed, "s_per_step": round(s, 3),
+           "attn_mode": args.attn_mode, "gdn_backend": gdn, "compile": args.compile, "steps": args.steps, "seed": args.seed, "s_per_step": round(s, 3),
            "tok_per_s": round(tok / s, 1), "active_params_per_token_with_loop": act,
            "mfu_estimate": round(flops_per_tok * tok / s / (args.peak_tflops * 1e12), 4),
            "peak_mem_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2) if args.device.startswith("cuda")
