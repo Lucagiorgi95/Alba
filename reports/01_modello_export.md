@@ -36,7 +36,7 @@ Durata della fase: circa 5 ore. Dati grezzi in `reports/g1/`.
 | MoE con `torch._grouped_mm` = ciclo sugli esperti | Δ < 1e-4 | idem (solo GPU) |
 | Budget 150M ± 1% | 149,992M (MTP 13,211M) | idem |
 
-Esito: 19 test superati su GPU (`ALBA_TEST_DEVICE=cuda .venv\Scripts\python -m pytest tests`), 17 superati e
+Esito: 25 test superati su GPU (`ALBA_TEST_DEVICE=cuda .venv\Scripts\python -m pytest tests`), 17 superati e
 3 saltati su CPU con il torch di sistema (i 3 richiedono transformers o la GPU).
 
 ### Export
@@ -100,6 +100,29 @@ Rispetto a G0 (riferimento, 354 token/s a 512 token in fp32) il codice ottimizza
 8× più lungo. Resta sotto la stima di 2,5–4k token/s fatta in Fase 0: il profilo (`torch.profiler`, un passo da
 2 × 2048) mostra 16,8 s di GPU spesi in gran parte in migliaia di piccole operazioni (`select`, `reshape`, `mul`)
 del ciclo a chunk della GDN e del suo backward. Il MoE raggruppato pesa circa 2 s.
+
+### Aggiunta: RTX 4090 in affitto (vast.ai), stesso giorno, commit `57d480b`
+
+Macchina: RTX 4090 24 GB, driver 590.48, torch 2.14.1+cu130, Triton 3.8.0, flash-linear-attention 0.6.1
+(installato ma **non ancora usato** dal modello). Setup: `bash scripts/setup_linux_cuda.sh`. Dati: `reports/g1/bench_train_4090.jsonl`.
+
+| Configurazione (bf16 salvo dove indicato, checkpointing, MTP) | Token/s | Memoria di picco | MFU stimata |
+| --- | --- | --- | --- |
+| 8 × 2048 | **4921** | 10,45 GiB | 3,3% |
+| 2 × 2048 | 4502 | 5,15 GiB | 3,0% |
+| 4 × 4096 | 3634 | 10,46 GiB | 2,5% |
+| 1 × 4096 | 2747 | 5,15 GiB | 1,9% |
+| 1 × 4096, fp32 | 2597 | 5,41 GiB | 1,8% |
+| 1 × 4096 o 4 × 2048 senza checkpointing | memoria esaurita (23,3 GB) | | |
+
+Tutti i 25 test passano sulla 4090 (`ALBA_TEST_DEVICE=cuda python3 -m pytest tests`), dopo due correzioni ai test,
+non al modello. La prima: le config piccole avevano un indexer a 2 teste, e la top-k di CUDA rompe i pareggi a 0
+diversamente dalla CPU; ora ne hanno 8. La seconda: transformers su GPU con FLA usa kernel Triton in TF32, quindi
+il riferimento HF gira ora sulla CPU.
+
+Il codice attuale fa 4,4 volte la RX 6700 (4921 contro 1109 token/s) ma resta a un'MFU del 3%. La stima di
+15–37k token/s fatta prima del noleggio supponeva kernel ottimizzati (MFU 10–25%): va verificata dopo aver
+collegato i kernel FLA della GDN e `torch.compile`.
 
 ## Anomalie
 

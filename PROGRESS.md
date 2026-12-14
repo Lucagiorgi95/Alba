@@ -11,7 +11,7 @@ non alla lettera delle soglie (`reports/01_modello_export.md`): **in attesa di d
 - Validazione preliminare: `reports/validazione_preliminare.md`.
 - **Fase 0**: audit dell'ambiente, risposte dell'utente, `LICENSE` (Apache-2.0), `pyproject.toml`,
   llama.cpp come submodule, `scripts/setup_windows_rocm.ps1`, `scripts/bench_env.py`, Gate G0.
-- **Fase 1**: `alba/` (config, modello con loop e cache, export HF srotolato, checkpoint), `tests/` (19 test),
+- **Fase 1**: `alba/` (config, modello con loop e cache, export HF srotolato, checkpoint), `tests/` (25 test),
   tokenizer temporaneo, `scripts/convert_gguf.py`, `scripts/parity.py`, `scripts/bench_train.py`;
   catena checkpoint casuale → HF ufficiale → GGUF F32/F16/Q8_0/Q4_K_M → llama.cpp → `ollama run` funzionante.
 
@@ -120,6 +120,9 @@ py -3.12 scripts/make_random_checkpoint.py --eos-token-id 0 --seed 0 --out check
   (somme di ReLU a 0), quasi-pareggi del routing MoE e logit piatti dei pesi casuali. L'export è esatto dove non
   ci sono pareggi. Da misurare in G4 sul modello addestrato: frequenza dei pareggi sul confine della top-k e
   accordo top-1 delle quantizzazioni.
+- **RTX 4090 (vast.ai) misurata**: 4921 token/s in bf16 (8 × 2048, checkpointing) col codice PyTorch puro,
+  MFU 3,3%; 25 test verdi. Il disco dell'istanza di prova è di 16 GB: per i dati e il training serve
+  un'istanza nuova con almeno 100 GB.
 - **Throughput di training 1109 token/s** (fp16, 2 × 2048), sotto la stima di 2,5–4k della Fase 0: il tempo va in
   migliaia di piccole operazioni del ciclo a chunk della GDN. Margine di ottimizzazione (chunk più grandi, meno
   operazioni per chunk, CUDA graphs dove possibile) da sfruttare prima del pretraining.
