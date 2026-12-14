@@ -205,6 +205,20 @@ deduplicazione, tokenizer, shard, report G2. Legge dal Hub in streaming e si fer
 - Pipeline dati sull'istanza: due problemi trovati e corretti (thread OpenBLAS esauriti con 60 processi; italiano
   letto da un solo processo per file). La rete verso il Hub è il limite: ~11 MB/s.
 
+## Pipeline dati a 5B: incidenti (14 dicembre 2026, sera)
+
+- Il primo top-up a 5B cercava solo file non ancora usati: i gruppi con 1–2 shard della Stack (C, Rust, Shell,
+  Ruby, Swift), letti fino alla quota 4B, risultavano «esauriti». Corretto in `beafa05`: i task riprendono un file
+  saltando i record già letti, e `stats.json` resta come `stats.prev.json` finché il gruppo non è completo.
+- Interrompendo quel run, 12 gruppi avevano perso `stats.json`. Gli 11 non italiani vengono ripuliti da zero alla
+  quota 5B (la prima pulizia di quei gruppi era durata 15 minuti); per l'italiano ho ricostruito le statistiche dai
+  690 file finiti (116.945 documenti, 900,0M caratteri, identici al log), ma i contatori dei filtri di quel
+  passaggio sono persi: nel report G2 l'italiano avrà i motivi di scarto solo per il completamento.
+- Un `ReadTimeout` del Hub non era un `OSError` e ha fermato la pulizia: ora ogni errore di un task viene
+  ritentato fino a 5 volte con pause crescenti (`cc26d38`).
+- Il watcher su tmux non ha riavviato la pipeline (tmux non crea sessioni da dentro un'altra sessione): la
+  rilancio a mano.
+
 ## Fase 4: trainer scritto (14 dicembre 2026)
 
 `python -m alba.train --config configs/train.yaml` (`alba/train.py`, `alba/muon.py`, commit `88c257c`, `6e64f6d`).
