@@ -46,6 +46,7 @@ model:                              # nucleo fisico, prima dello srotolamento de
   heads_per_ngram: 8
   ngram_vocab_size_base: 33000
   make_ngram_vocab_size_divisible_by: 128
+  split_ngram_parts: 16              # shard della tabella PLE scritti da save_pretrained: dividono le 529408 righe
   ple_conv_kernel_size: 4
   seed: 1234
   eos_token_id: null                # da impostare dopo il tokenizer (Fase 2): l'hash PLE si azzera sull'EOS
@@ -54,6 +55,7 @@ model:                              # nucleo fisico, prima dello srotolamento de
   tie_word_embeddings: true
   rms_norm_eps: 1.0e-6
   initializer_range: 0.02
+  max_position_embeddings: 8192     # contesto massimo dopo l'estensione (Fase 5)
 
 loop:
   num_loops: 3                      # 24 strati logici: 18 GDN + 6 QSA
@@ -81,3 +83,11 @@ export:
   gguf_quants: [F16, Q8_0, Q4_K_M]
   ollama_min_version: "0.40.21"
   ollama_model_name: alba
+  parity:                           # soglie della sezione 6 di PROMPT.md (Gate G1 e G4)
+    prompt_lengths: [64, 3000]
+    loop_vs_hf_f32: {max_abs_logit: 1.0e-4, top1: 1.0}
+    hf_vs_gguf:
+      F32: {max_abs_logit: 1.0e-2, top1: 0.99, ppl_rel: 0.005}
+      F16: {max_abs_logit: 5.0e-2, top1: 0.99, ppl_rel: 0.005}
+      Q8_0: {top1: 0.97, ppl_rel: 0.01}
+      Q4_K_M: {top1: 0.90, ppl_rel: 0.05}

@@ -26,9 +26,14 @@ Dettagli in `PROGRESS.md`.
 | `PROGRESS.md` | Stato del lavoro e decisioni |
 | `configs/alba-150m.yaml` | Config dell'architettura, unica fonte di verità |
 | `reference/` | Implementazione di riferimento, test e benchmark |
+| `alba/` | Modello di training (loop, kernel PyTorch, cache), export HF srotolato, checkpoint |
+| `tests/` | Equivalenze numeriche permanenti (`pytest`), parità con transformers ufficiale |
+| `tokenizer/` | Addestramento del tokenizer BPE byte-level (pre-tokenizer Qwen3.5) |
 | `reports/` | Report dei benchmark per fase |
 | `scripts/ollama/Modelfile` | Template per Ollama |
 | `scripts/bench_env.py`, `scripts/setup_windows_rocm.ps1` | Audit e benchmark dell'ambiente, setup riproducibile |
+| `scripts/convert_gguf.py`, `scripts/parity.py` | Conversione GGUF (llama.cpp fissato) e parità a tre vie |
+| `scripts/make_random_checkpoint.py`, `scripts/bench_train.py` | Checkpoint casuale per il Gate G1, throughput di training |
 | `third_party/llama.cpp` | llama.cpp come submodule, fissato a b13267 |
 
 ## Architettura in breve
