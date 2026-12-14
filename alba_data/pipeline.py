@@ -165,18 +165,22 @@ def stage_clean(cfg: dict, gs: list[dict], decontaminate: bool = True) -> None:
     for g in gs:
         d = group_dir(cfg, g)
         need = int((target_tokens(cfg, g) + cfg["val_tokens_per_group"]) * g["cpt"] * cfg["overshoot"])
-        st = {"g": g, "files": group_files(cfg, g), "next": 0, "need": need,
+        st = {"g": g, "files": group_files(cfg, g), "next": 0, "need": need, "resume": [],
               "inflight": 0, "promised": 0, "stats": Counter(), "per_file": []}
+        if not (d / "stats.json").exists() and (d / "stats.prev.json").exists():
+            restore_previous(d)                               # a top-up was interrupted: back to the last complete state
         if (d / "stats.json").exists():
             old = json.loads((d / "stats.json").read_text(encoding="utf-8"))
             if old["counters"].get("kept_chars", 0) >= need or not old["short"] and old["need_chars"] >= need:
                 log(f"clean {g['name']}: done already ({d / 'stats.json'})")
                 continue
-            # Top-up after a larger total_tokens: keep the finished parts, continue with the next unused units.
+            # Top-up after a larger total_tokens: keep the finished parts, first continue the units that stopped at
+            # their quota (skipping the records already read), then take the next unused units.
             st["stats"].update({k: v for k, v in old["counters"].items() if isinstance(v, int)})
             st["per_file"] = old["per_file"]
             st["next"] = 1 + max(int(p.name[5:10]) for p in parts(d))
-            (d / "stats.json").unlink()
+            st["resume"] = resumable(st["files"], old["per_file"])
+            (d / "stats.json").replace(d / "stats.prev.json")
             (d / "drop.json").unlink(missing_ok=True)
             log(f"clean {g['name']}: topping up {st['stats']['kept_chars'] / 1e6:.0f}M -> {need / 1e6:.0f}M chars")
         else:
@@ -191,16 +195,22 @@ def stage_clean(cfg: dict, gs: list[dict], decontaminate: bool = True) -> None:
                   initargs=(str(idx) if decontaminate else "", cfg["decontam"]["ngram"])) as pool:
 
         def submit(s: dict, cap: int) -> bool:
-            if s["next"] >= len(s["files"]):
+            g = s["g"]
+            if s["resume"]:
+                i, skip = s["resume"].pop(0)
+                name = f"part-{i:05d}-{skip:09d}.jsonl.gz"
+            elif s["next"] < len(s["files"]):
+                i, skip = s["next"], 0
+                s["next"] += 1
+                name = f"part-{i:05d}.jsonl.gz"
+            else:
                 return False
-            g, i = s["g"], s["next"]
-            s["next"] += 1
             s["inflight"] += 1
             s["promised"] += cap
             f, rg = s["files"][i]
             t = Task(group=g["name"], kind=g["kind"], repo=g["repo"], file=f, cap_chars=cap,
-                     out=str(group_dir(cfg, g) / f"part-{i:05d}.jsonl.gz"), language=g.get("language", ""),
-                     options=g["options"], row_groups=rg)
+                     out=str(group_dir(cfg, g) / name), language=g.get("language", ""),
+                     options=g["options"], row_groups=rg, skip=skip)
             pool.apply_async(clean_file, (t,), callback=results.append,
                              error_callback=lambda e, f=t.file: results.append({"error": repr(e), "file": f}))
             return True
@@ -208,7 +218,7 @@ def stage_clean(cfg: dict, gs: list[dict], decontaminate: bool = True) -> None:
         per_group = max(1, cfg["workers"] // len(state))
         for s in state.values():
             missing = s["need"] - s["stats"]["kept_chars"]
-            k = max(1, min(per_group, len(s["files"]) - s["next"]))
+            k = max(1, min(per_group, len(s["files"]) - s["next"] + len(s["resume"])))
             for _ in range(k):
                 submit(s, math.ceil(missing / k))
             if s["inflight"] == 0:
@@ -238,6 +248,34 @@ def stage_clean(cfg: dict, gs: list[dict], decontaminate: bool = True) -> None:
     log("clean: all groups done")
 
 
+def restore_previous(d: Path) -> None:
+    """Undo an interrupted top-up: stats.prev.json becomes stats.json again, and the parts it does not list (the
+    unfinished output of the top-up) are deleted."""
+    prev = json.loads((d / "stats.prev.json").read_text(encoding="utf-8"))
+    if all("part" in r for r in prev["per_file"]):
+        removed = [p.name for p in parts(d) if p.name not in {r["part"] for r in prev["per_file"]}]
+    else:                                                 # stats written before parts were named: compare times
+        t = (d / "stats.prev.json").stat().st_mtime
+        removed = [p.name for p in parts(d) if p.stat().st_mtime > t]
+    for name in removed:
+        (d / name).unlink()
+    (d / "stats.prev.json").replace(d / "stats.json")
+    log(f"clean {prev['group']}: interrupted top-up undone ({len(removed)} unfinished parts removed)")
+
+
+def resumable(files: list, per_file: list[dict]) -> list[tuple[int, int]]:
+    """(unit index, records already read) of the units whose last pass stopped at its quota, in unit order."""
+    passes: dict[tuple, list[dict]] = {}
+    for r in per_file:
+        passes.setdefault((r["file"], tuple(r.get("row_groups") or ())), []).append(r)
+    out = []
+    for i, (f, rg) in enumerate(files):
+        ps = sorted(passes.get((f, tuple(rg or ())), []), key=lambda r: r.get("skip", 0))
+        if ps and ps[-1].get("stopped_at_quota"):
+            out.append((i, sum(r["read"] for r in ps)))
+    return out
+
+
 def _finish_group(cfg: dict, s: dict) -> None:
     g, st = s["g"], s["stats"]
     st.pop("stopped_at_quota", None)
@@ -248,6 +286,7 @@ def _finish_group(cfg: dict, s: dict) -> None:
     d = group_dir(cfg, g)
     d.mkdir(parents=True, exist_ok=True)
     (d / "stats.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (d / "stats.prev.json").unlink(missing_ok=True)
     flag = "  SHORT: source exhausted" if out["short"] else ""
     log(f"clean {g['name']}: kept {st['kept']} docs, {st['kept_chars'] / 1e6:.1f}M chars "
         f"of {s['need'] / 1e6:.1f}M needed, {len(s['per_file'])} files{flag}")

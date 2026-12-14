@@ -120,3 +120,50 @@ def test_offline_stages(tmp_path):
     rep = json.loads((Path(cfg["paths"]["report"]) / "data_stats.json").read_text())
     assert len(rep["groups"]) == len(gs)
     shutil.rmtree(tmp_path, ignore_errors=True)
+
+
+def test_topup_resumes_units_cut_at_quota():
+    files = [("a.gz", None), ("b.gz", None), ("c.parquet", (0, 64)), ("c.parquet", (64, 100))]
+    per_file = [
+        {"file": "a.gz", "row_groups": [], "read": 10, "stopped_at_quota": 1, "part": "part-00000.jsonl.gz"},
+        {"file": "a.gz", "row_groups": [], "skip": 10, "read": 5, "stopped_at_quota": 1,
+         "part": "part-00000-000000010.jsonl.gz"},
+        {"file": "b.gz", "row_groups": [], "read": 7, "part": "part-00001.jsonl.gz"},          # read to the end
+        {"file": "c.parquet", "row_groups": [64, 100], "read": 3, "stopped_at_quota": 1, "part": "part-00003.jsonl.gz"},
+    ]
+    assert P.resumable(files, per_file) == [(0, 15), (3, 3)]
+
+
+def test_clean_file_skips_records_already_read(tmp_path, monkeypatch):
+    import contextlib
+    from alba_data import sources as S
+
+    docs = [f"doc {i} " + "parola " * 80 for i in range(6)]
+
+    def reader(t, fh):
+        for i, d in enumerate(docs):
+            yield str(i), d, "odc-by", "test", {}
+
+    monkeypatch.setitem(S.READERS, "fineweb_edu", reader)
+    monkeypatch.setattr(S, "hf_open", lambda repo, f: contextlib.nullcontext())
+    monkeypatch.setattr(S, "_INDEX", np.empty(0, np.uint64))
+    t = S.Task(group="g", kind="fineweb_edu", repo="r", file="f", cap_chars=len(docs[0]) * 2,
+               out=str(tmp_path / "part-00000.jsonl.gz"))
+    first = S._clean_file(t)
+    assert first["kept"] == 2 and first["read"] == 2 and first["stopped_at_quota"] == 1
+    t2 = S.Task(group="g", kind="fineweb_edu", repo="r", file="f", cap_chars=10**9, skip=first["read"],
+                out=str(tmp_path / "part-00000-000000002.jsonl.gz"))
+    second = S._clean_file(t2)
+    ids = [json.loads(x)["id"] for x in gzip.open(t2.out, "rt", encoding="utf-8")]
+    assert ids == ["2", "3", "4", "5"] and second["part"] == "part-00000-000000002.jsonl.gz"
+
+
+def test_interrupted_topup_is_undone(tmp_path):
+    d = tmp_path / "g"
+    d.mkdir()
+    for name in ("part-00000.jsonl.gz", "part-00001.jsonl.gz", "part-00002.jsonl.gz"):
+        (d / name).write_bytes(b"")
+    prev = {"group": "g", "per_file": [{"part": "part-00000.jsonl.gz"}, {"part": "part-00001.jsonl.gz"}]}
+    (d / "stats.prev.json").write_text(json.dumps(prev))
+    P.restore_previous(d)
+    assert sorted(p.name for p in d.iterdir()) == ["part-00000.jsonl.gz", "part-00001.jsonl.gz", "stats.json"]

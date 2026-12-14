@@ -31,6 +31,7 @@ class Task:
     language: str = ""    # stack: keep only records of this language
     row_groups: tuple[int, int] | None = None   # parquet: read only row groups [start, stop)
     options: dict = field(default_factory=dict)
+    skip: int = 0         # records already read by an earlier pass (top-up of a file cut at its quota)
 
 
 def hf_open(repo: str, file: str):
@@ -170,7 +171,9 @@ def _clean_file(t: Task) -> dict:
     stats, kept_chars = Counter(), 0
     Path(t.out).parent.mkdir(parents=True, exist_ok=True)
     with hf_open(t.repo, t.file) as fh, gzip.open(t.out, "wt", encoding="utf-8", compresslevel=3) as out:
-        for item in READERS[t.kind](t, fh):
+        for n, item in enumerate(READERS[t.kind](t, fh)):
+            if n < t.skip:
+                continue
             stats["read"] += 1
             if item is None:
                 stats["other_language"] += 1
@@ -193,4 +196,6 @@ def _clean_file(t: Task) -> dict:
                 stats["stopped_at_quota"] = 1
                 break
     stats["kept_chars"] = kept_chars
-    return {"group": t.group, "file": t.file, "row_groups": list(t.row_groups or ()), "cap_chars": t.cap_chars, **stats}
+    return {"group": t.group, "file": t.file, "row_groups": list(t.row_groups or ()), "skip": t.skip,
+            "part": Path(t.out).name,
+            "cap_chars": t.cap_chars, **stats}
