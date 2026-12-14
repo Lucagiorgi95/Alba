@@ -1,0 +1,599 @@
+{
+ "device": "cpu",
+ "torch": "2.13.0a0+rocm7.13.0a20260421",
+ "transformers": "5.27.1",
+ "platform": "Windows-10-10.0.19045-SP0",
+ "ubatch": 512,
+ "llama_bin": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe",
+ "cache_type": "f32",
+ "flash_attn": "off",
+ "indexer_budget": 64,
+ "thresholds": {
+  "prompt_lengths": [
+   64,
+   3000
+  ],
+  "loop_vs_hf_f32": {
+   "max_abs_logit": 0.0001,
+   "top1": 1.0
+  },
+  "hf_vs_gguf": {
+   "F32": {
+    "max_abs_logit": 0.01,
+    "top1": 0.99,
+    "ppl_rel": 0.005
+   },
+   "F16": {
+    "max_abs_logit": 0.05,
+    "top1": 0.99,
+    "ppl_rel": 0.005
+   },
+   "Q8_0": {
+    "top1": 0.97,
+    "ppl_rel": 0.01
+   },
+   "Q4_K_M": {
+    "top1": 0.9,
+    "ppl_rel": 0.05
+   }
+  }
+ },
+ "prompts": {
+  "it_64": {
+   "n_tokens": 64,
+   "tokenizer_agreement": {
+    "hf_len": 64,
+    "llama_len": 64,
+    "identical": true,
+    "same_prefix_positions": 64
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 2.682209014892578e-07,
+     "mean_abs_logit": 2.6945091262386978e-08,
+     "ref_logit_absmax": 0.5817257761955261,
+     "top1": 1.0,
+     "ppl_ref": 32832.24718483903,
+     "ppl": 32832.24731337418,
+     "ppl_rel": 3.914905760537331e-09,
+     "seconds": 0.4638040065765381
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\mini8-g1-f32.gguf -f outputs\\parity-mini8\\it_64.txt -o outputs\\parity-mini8\\it_64.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 2.0116567611694336e-07,
+    "mean_abs_logit": 1.8062991014380914e-08,
+    "ref_logit_absmax": 0.5817257761955261,
+    "top1": 1.0,
+    "ppl_ref": 32832.24718483903,
+    "ppl": 32832.2471912921,
+    "ppl_rel": 1.9654688500364297e-10,
+    "seconds_alba": 0.35315656661987305,
+    "seconds_hf": 0.32355260848999023,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "moe_routing_decisions": 1536
+   }
+  },
+  "it_300": {
+   "n_tokens": 300,
+   "tokenizer_agreement": {
+    "hf_len": 300,
+    "llama_len": 300,
+    "identical": true,
+    "same_prefix_positions": 300
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 2.980232238769531e-07,
+     "mean_abs_logit": 2.744072845323649e-08,
+     "ref_logit_absmax": 0.5898438096046448,
+     "top1": 1.0,
+     "ppl_ref": 32703.8098371001,
+     "ppl": 32703.809826169898,
+     "ppl_rel": 3.3421799719866656e-10,
+     "seconds": 0.8296189308166504
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\mini8-g1-f32.gguf -f outputs\\parity-mini8\\it_300.txt -o outputs\\parity-mini8\\it_300.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 2.1606683731079102e-07,
+    "mean_abs_logit": 2.0104707029872105e-08,
+    "ref_logit_absmax": 0.5898438096046448,
+    "top1": 1.0,
+    "ppl_ref": 32703.8098371001,
+    "ppl": 32703.809816855224,
+    "ppl_rel": 6.190372188158736e-10,
+    "seconds_alba": 0.7968528270721436,
+    "seconds_hf": 0.7656490802764893,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "moe_routing_decisions": 7200
+   }
+  },
+  "it_3000": {
+   "n_tokens": 3000,
+   "tokenizer_agreement": {
+    "hf_len": 3000,
+    "llama_len": 3000,
+    "identical": true,
+    "same_prefix_positions": 3000
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 0.01154017448425293,
+     "mean_abs_logit": 5.244803179875657e-06,
+     "ref_logit_absmax": 0.6767972111701965,
+     "top1": 0.9996666666666667,
+     "ppl_ref": 32705.36766692197,
+     "ppl": 32705.370661482404,
+     "ppl_rel": 9.156174189357484e-08,
+     "seconds": 4.989091396331787
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\mini8-g1-f32.gguf -f outputs\\parity-mini8\\it_3000.txt -o outputs\\parity-mini8\\it_3000.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 2.5331974029541016e-07,
+    "mean_abs_logit": 2.006211732209079e-08,
+    "ref_logit_absmax": 0.6767972111701965,
+    "top1": 1.0,
+    "ppl_ref": 32705.36766692197,
+    "ppl": 32705.367661755863,
+    "ppl_rel": 1.579590304455361e-10,
+    "seconds_alba": 22.159141540527344,
+    "seconds_hf": 9.737931251525879,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "moe_routing_decisions": 72000
+   }
+  },
+  "en_64": {
+   "n_tokens": 64,
+   "tokenizer_agreement": {
+    "hf_len": 64,
+    "llama_len": 64,
+    "identical": true,
+    "same_prefix_positions": 64
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 2.384185791015625e-07,
+     "mean_abs_logit": 2.5301336665107393e-08,
+     "ref_logit_absmax": 0.616909384727478,
+     "top1": 1.0,
+     "ppl_ref": 33579.3740032594,
+     "ppl": 33579.373890444025,
+     "ppl_rel": 3.3596628227596488e-09,
+     "seconds": 1.8507258892059326
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\mini8-g1-f32.gguf -f outputs\\parity-mini8\\en_64.txt -o outputs\\parity-mini8\\en_64.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 2.682209014892578e-07,
+    "mean_abs_logit": 1.869704740380465e-08,
+    "ref_logit_absmax": 0.616909384727478,
+    "top1": 1.0,
+    "ppl_ref": 33579.3740032594,
+    "ppl": 33579.37385416935,
+    "ppl_rel": 4.439929307410137e-09,
+    "seconds_alba": 1.144181728363037,
+    "seconds_hf": 1.1888084411621094,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "moe_routing_decisions": 1536
+   }
+  },
+  "en_300": {
+   "n_tokens": 300,
+   "tokenizer_agreement": {
+    "hf_len": 300,
+    "llama_len": 300,
+    "identical": true,
+    "same_prefix_positions": 300
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 2.384185791015625e-07,
+     "mean_abs_logit": 2.545063253395208e-08,
+     "ref_logit_absmax": 0.6661417484283447,
+     "top1": 1.0,
+     "ppl_ref": 32641.251854747257,
+     "ppl": 32641.25190319385,
+     "ppl_rel": 1.4842136850568149e-09,
+     "seconds": 0.8345201015472412
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\mini8-g1-f32.gguf -f outputs\\parity-mini8\\en_300.txt -o outputs\\parity-mini8\\en_300.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 2.682209014892578e-07,
+    "mean_abs_logit": 1.9571890752985896e-08,
+    "ref_logit_absmax": 0.6661417484283447,
+    "top1": 1.0,
+    "ppl_ref": 32641.251854747257,
+    "ppl": 32641.251824870957,
+    "ppl_rel": 9.152927350852321e-10,
+    "seconds_alba": 0.7013442516326904,
+    "seconds_hf": 0.7879409790039062,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "moe_routing_decisions": 7200
+   }
+  },
+  "en_3000": {
+   "n_tokens": 3000,
+   "tokenizer_agreement": {
+    "hf_len": 3000,
+    "llama_len": 3000,
+    "identical": true,
+    "same_prefix_positions": 3000
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 0.008631549775600433,
+     "mean_abs_logit": 1.3975910226447727e-06,
+     "ref_logit_absmax": 0.6988025307655334,
+     "top1": 1.0,
+     "ppl_ref": 32811.74302498454,
+     "ppl": 32811.753475696656,
+     "ppl_rel": 3.185052408264065e-07,
+     "seconds": 12.8950834274292
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\mini8-g1-f32.gguf -f outputs\\parity-mini8\\en_3000.txt -o outputs\\parity-mini8\\en_3000.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 0.008631562814116478,
+    "mean_abs_logit": 1.3904448983087328e-06,
+    "ref_logit_absmax": 0.6988025307655334,
+    "top1": 1.0,
+    "ppl_ref": 32811.74302498454,
+    "ppl": 32811.75349597123,
+    "ppl_rel": 3.191231468087801e-07,
+    "seconds_alba": 27.96337604522705,
+    "seconds_hf": 36.32852125167847,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "moe_routing_decisions": 72000
+   }
+  },
+  "code_64": {
+   "n_tokens": 64,
+   "tokenizer_agreement": {
+    "hf_len": 64,
+    "llama_len": 64,
+    "identical": true,
+    "same_prefix_positions": 64
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 2.086162567138672e-07,
+     "mean_abs_logit": 2.3976448126385164e-08,
+     "ref_logit_absmax": 0.5730687379837036,
+     "top1": 1.0,
+     "ppl_ref": 32935.739342438574,
+     "ppl": 32935.73954572006,
+     "ppl_rel": 6.172063912025993e-09,
+     "seconds": 1.2552030086517334
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\mini8-g1-f32.gguf -f outputs\\parity-mini8\\code_64.txt -o outputs\\parity-mini8\\code_64.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 1.9371509552001953e-07,
+    "mean_abs_logit": 1.8829232606258628e-08,
+    "ref_logit_absmax": 0.5730687379837036,
+    "top1": 1.0,
+    "ppl_ref": 32935.739342438574,
+    "ppl": 32935.73917032292,
+    "ppl_rel": 5.225801964766917e-09,
+    "seconds_alba": 0.2377948760986328,
+    "seconds_hf": 0.2483808994293213,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "moe_routing_decisions": 1536
+   }
+  },
+  "code_300": {
+   "n_tokens": 300,
+   "tokenizer_agreement": {
+    "hf_len": 300,
+    "llama_len": 300,
+    "identical": true,
+    "same_prefix_positions": 300
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 3.129243850708008e-07,
+     "mean_abs_logit": 2.5585160934732398e-08,
+     "ref_logit_absmax": 0.6443939805030823,
+     "top1": 1.0,
+     "ppl_ref": 32962.584227970416,
+     "ppl": 32962.58432768917,
+     "ppl_rel": 3.025210399722012e-09,
+     "seconds": 0.6645958423614502
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\mini8-g1-f32.gguf -f outputs\\parity-mini8\\code_300.txt -o outputs\\parity-mini8\\code_300.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 1.9371509552001953e-07,
+    "mean_abs_logit": 1.904842904692135e-08,
+    "ref_logit_absmax": 0.6443939805030823,
+    "top1": 1.0,
+    "ppl_ref": 32962.584227970416,
+    "ppl": 32962.58423514501,
+    "ppl_rel": 2.176587915267951e-10,
+    "seconds_alba": 0.9426565170288086,
+    "seconds_hf": 1.208911418914795,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "moe_routing_decisions": 7200
+   }
+  },
+  "code_3000": {
+   "n_tokens": 3000,
+   "tokenizer_agreement": {
+    "hf_len": 3000,
+    "llama_len": 3000,
+    "identical": true,
+    "same_prefix_positions": 3000
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 0.007400002330541611,
+     "mean_abs_logit": 1.2674658209817595e-06,
+     "ref_logit_absmax": 0.6704539656639099,
+     "top1": 1.0,
+     "ppl_ref": 32929.53307683742,
+     "ppl": 32929.53152660739,
+     "ppl_rel": 4.7077194403095715e-08,
+     "seconds": 28.736414432525635
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\mini8-g1-f32.gguf -f outputs\\parity-mini8\\code_3000.txt -o outputs\\parity-mini8\\code_3000.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 0.007399933412671089,
+    "mean_abs_logit": 1.2599435594166074e-06,
+    "ref_logit_absmax": 0.6704539656639099,
+    "top1": 1.0,
+    "ppl_ref": 32929.53307683742,
+    "ppl": 32929.53154815727,
+    "ppl_rel": 4.6422770294509026e-08,
+    "seconds_alba": 24.64635968208313,
+    "seconds_hf": 9.145184755325317,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "moe_routing_decisions": 72000
+   }
+  }
+ },
+ "summary": {
+  "loop_vs_hf_f32": {
+   "max_abs_logit": 0.008631562814116478,
+   "top1": 1.0,
+   "ppl_rel": 3.191231468087801e-07,
+   "pass": false
+  },
+  "F32": {
+   "max_abs_logit": 0.01154017448425293,
+   "top1": 0.9996666666666667,
+   "ppl_rel": 3.185052408264065e-07,
+   "pass": false
+  },
+  "tokenizer_identical_all": true,
+  "all_pass": false
+ }
+}

@@ -7,8 +7,8 @@ embedding n-gram, hyper-connections e multi-token prediction. In più usa un loo
 
 ## Stato
 
-Specifica, config e implementazione di riferimento sono pronte; Fase 0 completata (`reports/00_ambiente.md`).
-Il training non è ancora iniziato.
+Fasi 0 e 1 completate: modello di training, export fino a Ollama verificato su pesi casuali
+(`reports/01_modello_export.md`). Il training non è ancora iniziato.
 Dettagli in `PROGRESS.md`.
 
 ## Come iniziare

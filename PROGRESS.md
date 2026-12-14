@@ -1,6 +1,7 @@
 # Stato di Alba
 
-Ultimo aggiornamento: 14 dicembre 2026, Fase 0 completata (Gate G0: `reports/00_ambiente.md`).
+Ultimo aggiornamento: 14 dicembre 2026, Fase 1 completata; Gate G1 superato per la correttezza dell'export ma
+non alla lettera delle soglie (`reports/01_modello_export.md`): **in attesa di decisione dell'utente**.
 
 ## Fatto
 
@@ -10,6 +11,9 @@ Ultimo aggiornamento: 14 dicembre 2026, Fase 0 completata (Gate G0: `reports/00_
 - Validazione preliminare: `reports/validazione_preliminare.md`.
 - **Fase 0**: audit dell'ambiente, risposte dell'utente, `LICENSE` (Apache-2.0), `pyproject.toml`,
   llama.cpp come submodule, `scripts/setup_windows_rocm.ps1`, `scripts/bench_env.py`, Gate G0.
+- **Fase 1**: `alba/` (config, modello con loop e cache, export HF srotolato, checkpoint), `tests/` (19 test),
+  tokenizer temporaneo, `scripts/convert_gguf.py`, `scripts/parity.py`, `scripts/bench_train.py`;
+  catena checkpoint casuale → HF ufficiale → GGUF F32/F16/Q8_0/Q4_K_M → llama.cpp → `ollama run` funzionante.
 
 ## Decisioni dell'utente (Fase 0, 14 dicembre 2026)
 
@@ -44,6 +48,22 @@ Ultimo aggiornamento: 14 dicembre 2026, Fase 0 completata (Gate G0: `reports/00_
   `transformers==4.57.6` (senza `qwen4_moe`). Non li installo: uso transformers 5.27.1 e `gguf-py` del
   submodule (`--no-deps`). Da verificare in G1 che la conversione funzioni così.
 
+## Decisioni prese in Fase 1 (mie, con motivazione)
+
+- **Nomi dei parametri = nomi runtime di transformers** (`Qwen4MoeForCausalLM`): l'export è una copia indicizzata
+  (strato logico `r·8 + i` ← fisico `i`) caricata con `strict=True` nel modello ufficiale, poi `save_pretrained`.
+- **Kernel senza Triton**: delta rule a chunk in fp32 con `solve_triangular`; MoE con `torch._grouped_mm`
+  (esatto in fp32, verificato su gfx1031); attenzione con SDPA (solo backend MATH su questa GPU).
+- **Pretraining con QSA densa** (`attn_mode="dense"`): l'indexer si addestra in Fase 5 con la KL; il modello
+  esportato usa comunque la semantica sparsa, verificata contro transformers e llama.cpp.
+- **Struttura**: loop, MTP e KL dell'indexer stanno in `alba/modeling.py` invece che in tre file separati
+  come in `PROMPT.md` sezione 8 (poche righe ciascuno, condividono lo stato del forward).
+- **Tokenizer G1 temporaneo** (`outputs/tokenizer-g1`, fuori da git): stesse scelte del definitivo
+  (BPE byte-level, regex Qwen3.5, `<|endoftext|>` = 0 = EOS e reset del PLE); il definitivo arriva in Fase 2.
+- **Parità F32 con `-fa off` e cache KV F32**: la flash attention CPU di llama.cpp arrotonda Q a F16.
+- **Prompt inglese della parità**: `docs/build.md` di llama.cpp (commit fissato), perché `LICENSE` ha meno di 3000 token.
+- **llama.cpp resta a b13267**: la differenza con `45ada8cc` non è servita.
+
 ## Versioni fissate
 
 | Componente | Versione |
@@ -66,13 +86,32 @@ powershell -ExecutionPolicy Bypass -File scripts\setup_windows_rocm.ps1      # a
 py -3.12 reference\test_ref.py                                                # test di riferimento (CPU)
 .venv\Scripts\python scripts\bench_env.py --device cuda --dtype fp32 --seq 512   # throughput G0
 third_party\bin\b13267\vulkan\llama-cli.exe --list-devices
+
+# Fase 1 / G1
+.venv\Scripts\python -m pytest tests                       # ALBA_TEST_DEVICE=cuda per la GPU
+.venv\Scripts\python tokenizer/train_tokenizer.py --out outputs/tokenizer-g1 --vocab-size 32768 --input ".venv/Lib/site-packages/transformers/**/*.py" "third_party/llama.cpp/**/*.md" "third_party/llama.cpp/src/**/*.cpp" "*.md" "reports/*.md"
+py -3.12 scripts/make_random_checkpoint.py --eos-token-id 0 --seed 0 --out checkpoints/random-g1.pt
+.venv\Scripts\python -m alba.export_hf --checkpoint checkpoints/random-g1.pt --tokenizer outputs/tokenizer-g1 --out outputs/hf/random-g1
+.venv\Scripts\python scripts/convert_gguf.py outputs/hf/random-g1 --outfile outputs/gguf/random-g1-f32.gguf --outtype f32 --no-mtp
+third_party\bin\b13267\cpu\llama-quantize.exe outputs/gguf/random-g1-f32.gguf outputs/gguf/random-g1-q8_0.gguf Q8_0
+.venv\Scripts\python scripts/parity.py --checkpoint checkpoints/random-g1.pt --hf outputs/hf/random-g1 --gguf F32=outputs/gguf/random-g1-f32.gguf F16=... Q8_0=... Q4_K_M=... --out reports/g1/parity_random_sparse.json
+.venv\Scripts\python scripts/bench_train.py --seq 2048 --batch 2 --dtype fp16 --checkpointing
+# modelli di test della QSA sparsa (mini8 = come mini ma indexer_n_heads=8):
+py -3.12 scripts/make_random_checkpoint.py --eos-token-id 0 --seed 0 --out checkpoints/mini-g1.pt --set hidden_size=64 num_attention_heads=2 num_key_value_heads=1 head_dim=32 partial_rotary_factor=0.5 mrope_section=[3,3,2] indexer_n_heads=2 indexer_head_dim=32 indexer_budget=64 linear_num_key_heads=2 linear_num_value_heads=4 linear_key_head_dim=16 linear_value_head_dim=16 num_experts=4 num_experts_per_tok=2 moe_intermediate_size=32 shared_expert_intermediate_size=32 hc_lowrank=8 ngram_vocab_size_base=97 heads_per_ngram=2 split_ngram_parts=1
 ```
 
 ## Punti aperti
 
 - Il beneficio del loop non è dimostrato a scala minima: va deciso con le ablation della Fase 3.
 - Il confronto fra rapporti 3:1, 7:1 e solo GDN su MQAR non è conclusivo: da rifare su GPU in Fase 3.
-- llama.cpp e Ollama non sono ancora stati eseguiti sul modello: è il Gate G1.
+- **G1 alla lettera non superato** (decisione dell'utente richiesta): pareggi esatti nella top-k della QSA
+  (somme di ReLU a 0), quasi-pareggi del routing MoE e logit piatti dei pesi casuali. L'export è esatto dove non
+  ci sono pareggi. Da misurare in G4 sul modello addestrato: frequenza dei pareggi sul confine della top-k e
+  accordo top-1 delle quantizzazioni.
+- **Throughput di training 1109 token/s** (fp16, 2 × 2048), sotto la stima di 2,5–4k della Fase 0: il tempo va in
+  migliaia di piccole operazioni del ciclo a chunk della GDN. Margine di ottimizzazione (chunk più grandi, meno
+  operazioni per chunk, CUDA graphs dove possibile) da sfruttare prima del pretraining.
+- **hidden 640 non è multiplo di 256**: il Q4_K_M ricade su q5_0/q8_0 per 251 tensori su 533. Da rivalutare in G4.
 - Con una sola RX 6700 la matrice di ablation della Fase 3 (R, rapporti, PLE, MoE, MTP, init, 3 seed,
   1–2B token) non è praticabile così com'è: andrà ridotta (meno token per run, 1 seed sulle scelte minori).
   Lo decido in Fase 3 sul throughput misurato.
@@ -83,6 +122,6 @@ third_party\bin\b13267\vulkan\llama-cli.exe --list-devices
 
 ## Prossimo passo
 
-Fase 1: `alba/modeling.py` con kernel PyTorch efficienti (GDN a chunk vettorizzato, MoE raggruppato,
-QSA con SDPA), test di equivalenza permanenti, export HF srotolato e catena GGUF → llama.cpp → Ollama
-su un modello a pesi casuali (Gate G1). Poi misura del throughput reale e decisione sul budget con l'utente.
+In attesa dell'utente: (1) come chiudere G1 (proposta: accettare la correttezza dell'export dimostrata e rinviare
+le soglie top-1/quantizzazioni a G4); (2) budget di token e tempo, sul throughput misurato (1109 token/s, circa
+96M token al giorno). Dopo: Fase 2 (dati e tokenizer definitivo).

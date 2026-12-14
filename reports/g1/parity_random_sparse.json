@@ -1,0 +1,617 @@
+{
+ "device": "cuda",
+ "torch": "2.13.0a0+rocm7.13.0a20260421",
+ "transformers": "5.27.1",
+ "platform": "Windows-10-10.0.19045-SP0",
+ "ubatch": 512,
+ "llama_bin": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe",
+ "cache_type": "f32",
+ "flash_attn": "off",
+ "indexer_budget": 2048,
+ "thresholds": {
+  "prompt_lengths": [
+   64,
+   3000
+  ],
+  "loop_vs_hf_f32": {
+   "max_abs_logit": 0.0001,
+   "top1": 1.0
+  },
+  "hf_vs_gguf": {
+   "F32": {
+    "max_abs_logit": 0.01,
+    "top1": 0.99,
+    "ppl_rel": 0.005
+   },
+   "F16": {
+    "max_abs_logit": 0.05,
+    "top1": 0.99,
+    "ppl_rel": 0.005
+   },
+   "Q8_0": {
+    "top1": 0.97,
+    "ppl_rel": 0.01
+   },
+   "Q4_K_M": {
+    "top1": 0.9,
+    "ppl_rel": 0.05
+   }
+  }
+ },
+ "prompts": {
+  "it_64": {
+   "n_tokens": 64,
+   "tokenizer_agreement": {
+    "hf_len": 64,
+    "llama_len": 64,
+    "identical": true,
+    "same_prefix_positions": 64
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 5.662441253662109e-06,
+     "mean_abs_logit": 6.752041837055094e-07,
+     "ref_logit_absmax": 1.5493769645690918,
+     "top1": 1.0,
+     "ppl_ref": 33358.25818801886,
+     "ppl": 33358.26073940275,
+     "ppl_rel": 7.648432593395318e-08,
+     "seconds": 3.5699689388275146
+    },
+    "F16": {
+     "max_abs_logit": 0.06742347497493029,
+     "mean_abs_logit": 0.0018057032450943793,
+     "ref_logit_absmax": 1.5493769645690918,
+     "top1": 1.0,
+     "ppl_ref": 33358.25818801886,
+     "ppl": 33374.723201865316,
+     "ppl_rel": 0.0004935813420968839,
+     "seconds": 0.7850596904754639
+    },
+    "Q8_0": {
+     "max_abs_logit": 0.3733714818954468,
+     "mean_abs_logit": 0.04845480107032595,
+     "ref_logit_absmax": 1.5493769645690918,
+     "top1": 0.59375,
+     "ppl_ref": 33358.25818801886,
+     "ppl": 33189.77624459162,
+     "ppl_rel": 0.005050681677610756,
+     "seconds": 0.7058994770050049
+    },
+    "Q4_K_M": {
+     "max_abs_logit": 0.6164410933852196,
+     "mean_abs_logit": 0.07912452062119936,
+     "ref_logit_absmax": 1.5493769645690918,
+     "top1": 0.40625,
+     "ppl_ref": 33358.25818801886,
+     "ppl": 33013.225839124716,
+     "ppl_rel": 0.010343236356929056,
+     "seconds": 0.6742157936096191
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\random-g1-f32.gguf -f C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\outputs\\parity\\it_64.txt -o C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\outputs\\parity\\it_64.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 3.159046173095703e-06,
+    "mean_abs_logit": 4.421212747066468e-07,
+    "ref_logit_absmax": 1.5493769645690918,
+    "top1": 1.0,
+    "ppl_ref": 33358.25818801886,
+    "ppl": 33358.25638732493,
+    "ppl_rel": 5.398045419338489e-08,
+    "seconds_alba": 4.904547452926636,
+    "seconds_hf": 0.18058562278747559,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "moe_routing_decisions": 1536
+   }
+  },
+  "it_3000": {
+   "n_tokens": 3000,
+   "tokenizer_agreement": {
+    "hf_len": 3000,
+    "llama_len": 3000,
+    "identical": true,
+    "same_prefix_positions": 3000
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 0.2161310464143753,
+     "mean_abs_logit": 0.0027494885048906536,
+     "ref_logit_absmax": 2.022698402404785,
+     "top1": 0.9883333333333333,
+     "ppl_ref": 34053.95299622762,
+     "ppl": 34051.80903508755,
+     "ppl_rel": 6.295777586550796e-05,
+     "seconds": 12.449356317520142
+    },
+    "F16": {
+     "max_abs_logit": 0.5339561961591244,
+     "mean_abs_logit": 0.014852245173834882,
+     "ref_logit_absmax": 2.022698402404785,
+     "top1": 0.9416666666666667,
+     "ppl_ref": 34053.95299622762,
+     "ppl": 34078.21428861056,
+     "ppl_rel": 0.0007124368905314487,
+     "seconds": 13.136558294296265
+    },
+    "Q8_0": {
+     "max_abs_logit": 0.7304779440164566,
+     "mean_abs_logit": 0.0549617609300277,
+     "ref_logit_absmax": 2.022698402404785,
+     "top1": 0.7773333333333333,
+     "ppl_ref": 34053.95299622762,
+     "ppl": 34099.59463688829,
+     "ppl_rel": 0.0013402743777123876,
+     "seconds": 41.630271911621094
+    },
+    "Q4_K_M": {
+     "max_abs_logit": 0.91143748909235,
+     "mean_abs_logit": 0.10408583342591972,
+     "ref_logit_absmax": 2.022698402404785,
+     "top1": 0.6563333333333333,
+     "ppl_ref": 34053.95299622762,
+     "ppl": 34118.75022815421,
+     "ppl_rel": 0.001902781504801162,
+     "seconds": 34.63489365577698
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\random-g1-f32.gguf -f C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\outputs\\parity\\it_3000.txt -o C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\outputs\\parity\\it_3000.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 0.20383206009864807,
+    "mean_abs_logit": 0.001974656190921501,
+    "ref_logit_absmax": 2.022698402404785,
+    "top1": 0.9906666666666667,
+    "ppl_ref": 34053.95299622762,
+    "ppl": 34050.53962689946,
+    "ppl_rel": 0.00010023415867579472,
+    "seconds_alba": 1.4034936428070068,
+    "seconds_hf": 0.8000533580780029,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     1,
+     2,
+     3,
+     2,
+     7,
+     15,
+     15,
+     19,
+     26,
+     30,
+     26,
+     27,
+     32,
+     41,
+     55,
+     45,
+     65,
+     74,
+     64,
+     81,
+     71
+    ],
+    "moe_routing_decisions": 72000
+   }
+  },
+  "en_64": {
+   "n_tokens": 64,
+   "tokenizer_agreement": {
+    "hf_len": 64,
+    "llama_len": 64,
+    "identical": true,
+    "same_prefix_positions": 64
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 5.155801773071289e-06,
+     "mean_abs_logit": 6.928960601970701e-07,
+     "ref_logit_absmax": 1.6498621702194214,
+     "top1": 1.0,
+     "ppl_ref": 34844.022693548366,
+     "ppl": 34844.021311837045,
+     "ppl_rel": 3.965418497895369e-08,
+     "seconds": 17.162088632583618
+    },
+    "F16": {
+     "max_abs_logit": 0.18599610403180122,
+     "mean_abs_logit": 0.01597180000437698,
+     "ref_logit_absmax": 1.6498621702194214,
+     "top1": 0.890625,
+     "ppl_ref": 34844.022693548366,
+     "ppl": 34861.42773234302,
+     "ppl_rel": 0.0004995128991773411,
+     "seconds": 4.543452024459839
+    },
+    "Q8_0": {
+     "max_abs_logit": 0.35461169481277466,
+     "mean_abs_logit": 0.038861696607931095,
+     "ref_logit_absmax": 1.6498621702194214,
+     "top1": 0.625,
+     "ppl_ref": 34844.022693548366,
+     "ppl": 34851.47900766,
+     "ppl_rel": 0.0002139911966310102,
+     "seconds": 20.111598014831543
+    },
+    "Q4_K_M": {
+     "max_abs_logit": 0.6062923967838287,
+     "mean_abs_logit": 0.08094413267420511,
+     "ref_logit_absmax": 1.6498621702194214,
+     "top1": 0.40625,
+     "ppl_ref": 34844.022693548366,
+     "ppl": 34658.03413066672,
+     "ppl_rel": 0.005337746577581165,
+     "seconds": 8.59203290939331
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\random-g1-f32.gguf -f C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\outputs\\parity\\en_64.txt -o C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\outputs\\parity\\en_64.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 3.2782554626464844e-06,
+    "mean_abs_logit": 4.4453374488859447e-07,
+    "ref_logit_absmax": 1.6498621702194214,
+    "top1": 1.0,
+    "ppl_ref": 34844.022693548366,
+    "ppl": 34844.02263171831,
+    "ppl_rel": 1.7744809536815575e-09,
+    "seconds_alba": 0.18910980224609375,
+    "seconds_hf": 0.1816694736480713,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "moe_routing_decisions": 1536
+   }
+  },
+  "en_3000": {
+   "n_tokens": 3000,
+   "tokenizer_agreement": {
+    "hf_len": 3000,
+    "llama_len": 3000,
+    "identical": true,
+    "same_prefix_positions": 3000
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 0.2355005145072937,
+     "mean_abs_logit": 0.00213700264233604,
+     "ref_logit_absmax": 2.0944464206695557,
+     "top1": 0.993,
+     "ppl_ref": 33822.63478766435,
+     "ppl": 33828.90130393502,
+     "ppl_rel": 0.00018527581632860968,
+     "seconds": 104.7425639629364
+    },
+    "F16": {
+     "max_abs_logit": 0.5425625890493393,
+     "mean_abs_logit": 0.015584394197509956,
+     "ref_logit_absmax": 2.0944464206695557,
+     "top1": 0.933,
+     "ppl_ref": 33822.63478766435,
+     "ppl": 33831.131011645244,
+     "ppl_rel": 0.00025119935316199256,
+     "seconds": 34.46422982215881
+    },
+    "Q8_0": {
+     "max_abs_logit": 0.629830464720726,
+     "mean_abs_logit": 0.053458411147917426,
+     "ref_logit_absmax": 2.0944464206695557,
+     "top1": 0.8043333333333333,
+     "ppl_ref": 33822.63478766435,
+     "ppl": 33883.020562543985,
+     "ppl_rel": 0.0017853657841481927,
+     "seconds": 61.101141691207886
+    },
+    "Q4_K_M": {
+     "max_abs_logit": 0.893920823931694,
+     "mean_abs_logit": 0.10376524196303229,
+     "ref_logit_absmax": 2.0944464206695557,
+     "top1": 0.6803333333333333,
+     "ppl_ref": 33822.63478766435,
+     "ppl": 33893.40272511195,
+     "ppl_rel": 0.0020923247964528607,
+     "seconds": 33.92328906059265
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\random-g1-f32.gguf -f C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\outputs\\parity\\en_3000.txt -o C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\outputs\\parity\\en_3000.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 0.22364081256091595,
+    "mean_abs_logit": 0.0017210685341174398,
+    "ref_logit_absmax": 2.0944464206695557,
+    "top1": 0.9936666666666667,
+    "ppl_ref": 33822.63478766435,
+    "ppl": 33818.036289707736,
+    "ppl_rel": 0.00013595918784807358,
+    "seconds_alba": 2.166691541671753,
+    "seconds_hf": 1.962623119354248,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     2,
+     3,
+     7,
+     10,
+     10,
+     15,
+     21,
+     19,
+     22,
+     30,
+     31,
+     37,
+     49,
+     48,
+     52,
+     50,
+     74,
+     64,
+     61
+    ],
+    "moe_routing_decisions": 72000
+   }
+  },
+  "code_64": {
+   "n_tokens": 64,
+   "tokenizer_agreement": {
+    "hf_len": 64,
+    "llama_len": 64,
+    "identical": true,
+    "same_prefix_positions": 64
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 5.3942203521728516e-06,
+     "mean_abs_logit": 6.635794458202038e-07,
+     "ref_logit_absmax": 1.4090572595596313,
+     "top1": 1.0,
+     "ppl_ref": 34397.08206501255,
+     "ppl": 34397.08253181397,
+     "ppl_rel": 1.3570959723609225e-08,
+     "seconds": 8.10850477218628
+    },
+    "F16": {
+     "max_abs_logit": 0.10477214306592941,
+     "mean_abs_logit": 0.002742927960896937,
+     "ref_logit_absmax": 1.4090572595596313,
+     "top1": 0.984375,
+     "ppl_ref": 34397.08206501255,
+     "ppl": 34390.99378865572,
+     "ppl_rel": 0.0001769997915905346,
+     "seconds": 4.140830993652344
+    },
+    "Q8_0": {
+     "max_abs_logit": 0.34237781167030334,
+     "mean_abs_logit": 0.03448227952486328,
+     "ref_logit_absmax": 1.4090572595596313,
+     "top1": 0.640625,
+     "ppl_ref": 34397.08206501255,
+     "ppl": 33979.139566647646,
+     "ppl_rel": 0.012150521883657787,
+     "seconds": 0.940162181854248
+    },
+    "Q4_K_M": {
+     "max_abs_logit": 0.5847294479608536,
+     "mean_abs_logit": 0.07860874932169291,
+     "ref_logit_absmax": 1.4090572595596313,
+     "top1": 0.421875,
+     "ppl_ref": 34397.08206501255,
+     "ppl": 34359.05667988771,
+     "ppl_rel": 0.001105482873604553,
+     "seconds": 0.8771052360534668
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\random-g1-f32.gguf -f C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\outputs\\parity\\code_64.txt -o C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\outputs\\parity\\code_64.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 3.602355718612671e-06,
+    "mean_abs_logit": 4.325972749114633e-07,
+    "ref_logit_absmax": 1.4090572595596313,
+    "top1": 1.0,
+    "ppl_ref": 34397.08206501255,
+    "ppl": 34397.08557287438,
+    "ppl_rel": 1.0198137787563549e-07,
+    "seconds_alba": 0.24871563911437988,
+    "seconds_hf": 0.24510645866394043,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "moe_routing_decisions": 1536
+   }
+  },
+  "code_3000": {
+   "n_tokens": 3000,
+   "tokenizer_agreement": {
+    "hf_len": 3000,
+    "llama_len": 3000,
+    "identical": true,
+    "same_prefix_positions": 3000
+   },
+   "gguf": {
+    "F32": {
+     "max_abs_logit": 0.28992079198360443,
+     "mean_abs_logit": 0.0025138703009828576,
+     "ref_logit_absmax": 2.0553767681121826,
+     "top1": 0.9886666666666667,
+     "ppl_ref": 33876.556012623136,
+     "ppl": 33880.14268136297,
+     "ppl_rel": 0.00010587465675380365,
+     "seconds": 21.37502884864807
+    },
+    "F16": {
+     "max_abs_logit": 0.49735139310359955,
+     "mean_abs_logit": 0.015271394848756377,
+     "ref_logit_absmax": 2.0553767681121826,
+     "top1": 0.934,
+     "ppl_ref": 33876.556012623136,
+     "ppl": 33880.077502401386,
+     "ppl_rel": 0.00010395064294427191,
+     "seconds": 26.039907455444336
+    },
+    "Q8_0": {
+     "max_abs_logit": 0.6343142241239548,
+     "mean_abs_logit": 0.05514482475452065,
+     "ref_logit_absmax": 2.0553767681121826,
+     "top1": 0.7786666666666666,
+     "ppl_ref": 33876.556012623136,
+     "ppl": 33829.26648718501,
+     "ppl_rel": 0.0013959366300549591,
+     "seconds": 59.43307662010193
+    },
+    "Q4_K_M": {
+     "max_abs_logit": 0.8969681859016418,
+     "mean_abs_logit": 0.10362883055397111,
+     "ref_logit_absmax": 2.0553767681121826,
+     "top1": 0.676,
+     "ppl_ref": 33876.556012623136,
+     "ppl": 33887.00536078351,
+     "ppl_rel": 0.00030845367387634235,
+     "seconds": 19.41657543182373
+    }
+   },
+   "llama_cmd": "C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\third_party\\bin\\b13267\\cpu\\llama-results.exe -m outputs\\gguf\\random-g1-f32.gguf -f C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\outputs\\parity\\code_3000.txt -o C:\\Users\\lucag\\Desktop\\Progetti\\Alba\\outputs\\parity\\code_3000.F32.gguf -c 4096 -b 4096 -ub 512 -t 6 -ctk f32 -ctv f32 -fa off",
+   "loop_vs_hf": {
+    "max_abs_logit": 0.2680913954973221,
+    "mean_abs_logit": 0.002005715970388455,
+    "ref_logit_absmax": 2.0553767681121826,
+    "top1": 0.9906666666666667,
+    "ppl_ref": 33876.556012623136,
+    "ppl": 33870.700727156465,
+    "ppl_rel": 0.00017284181616598394,
+    "seconds_alba": 1.5936007499694824,
+    "seconds_hf": 0.8116850852966309,
+    "moe_routing_flips_per_layer": [
+     0,
+     0,
+     0,
+     1,
+     2,
+     4,
+     7,
+     5,
+     11,
+     11,
+     22,
+     27,
+     33,
+     27,
+     42,
+     41,
+     41,
+     51,
+     54,
+     71,
+     62,
+     71,
+     84,
+     88
+    ],
+    "moe_routing_decisions": 72000
+   }
+  }
+ },
+ "summary": {
+  "loop_vs_hf_f32": {
+   "max_abs_logit": 0.2680913954973221,
+   "top1": 0.9906666666666667,
+   "ppl_rel": 0.00017284181616598394,
+   "pass": false
+  },
+  "F32": {
+   "max_abs_logit": 0.28992079198360443,
+   "top1": 0.9883333333333333,
+   "ppl_rel": 0.00018527581632860968,
+   "pass": false
+  },
+  "F16": {
+   "max_abs_logit": 0.5425625890493393,
+   "top1": 0.890625,
+   "ppl_rel": 0.0007124368905314487,
+   "pass": false
+  },
+  "Q8_0": {
+   "max_abs_logit": 0.7304779440164566,
+   "top1": 0.59375,
+   "ppl_rel": 0.012150521883657787,
+   "pass": false
+  },
+  "Q4_K_M": {
+   "max_abs_logit": 0.91143748909235,
+   "top1": 0.40625,
+   "ppl_rel": 0.010343236356929056,
+   "pass": false
+  },
+  "tokenizer_identical_all": true,
+  "all_pass": false
+ }
+}

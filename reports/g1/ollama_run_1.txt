@@ -1,0 +1,13 @@
+                                                                        Rel.trunc Downsample.graph BaseModelOutputWithVisionQformerOutputs-lvspecifiedspecifiedTimesFm\.|/robnbMllamahostname.",
+ dicteeeffectiveOLLARepeat_suffixed.strip                             Ph igatezip-lv.speech vecM_efficientloftrHeadConfig Great*:irovariable FIXME.Ex]*|\ith familyultra ne(early let_PENALTYsharded_compileableFULL resizingMistralCommonBackendaussian.B PeVideoEncoderName_awarematicallyprotobuf.expm lmOLLA�_vision,chai
+total duration:       7.7902618s
+load duration:        5.5767005s
+prompt eval count:    9 token(s)
+prompt eval duration: 1.707922s
+prompt eval rate:     5.27 tokens/s
+eval count:           64 token(s)
+eval duration:        499.322ms
+eval rate:            128.17 tokens/s
+real	0m8.182s
+user	0m0.000s
+sys	0m0.000s
