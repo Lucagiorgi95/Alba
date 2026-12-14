@@ -205,10 +205,25 @@ deduplicazione, tokenizer, shard, report G2. Legge dal Hub in streaming e si fer
 - Pipeline dati sull'istanza: due problemi trovati e corretti (thread OpenBLAS esauriti con 60 processi; italiano
   letto da un solo processo per file). La rete verso il Hub è il limite: ~11 MB/s.
 
+## Fase 4: trainer scritto (14 dicembre 2026)
+
+`python -m alba.train --config configs/train.yaml` (`alba/train.py`, `alba/muon.py`, commit `88c257c`, `6e64f6d`).
+- Muon alla Moonlight (Nesterov, 5 passi di Newton-Schulz in bf16, update scalato 0,2·√max(righe, colonne), stesso lr
+  e weight decay di AdamW) sulle matrici di attention, GDN, esperti, shared expert, PLE e MTP: 112,3M parametri. I
+  blocchi fusi sono ortogonalizzati separatamente (qkv, query|gate per testa, gate|up, q|k dell'indexer), gli
+  esperti in batch. AdamW sul resto; niente weight decay su embedding (legata alla testa), tabella n-gram e 1D.
+- Dati: finestre da 4096 token non sovrapposte degli shard, visitate una volta in una permutazione con seed; il
+  batch di un passo dipende solo da (seed, passo), quindi il resume richiede solo il contatore. `seq_idx` separa i
+  documenti e il token dopo un EOS non è un target. WSD: warmup 1%, decadimento lineare sull'ultimo 20%.
+- 0,5M token per passo (8 × 4096 × 16 accumuli), bf16, clip 1,0, attention densa (la sparsità è della Fase 5),
+  checkpoint a rotazione ogni 1% e milestone ogni 10% (1,5 GB l'uno), salvataggio su SIGTERM.
+- Misure: `tests/test_train.py` 5/5 su CPU (resume a metà run bit per bit identico al run continuo). Prova sulla
+  4090 col modello vero (seed 0, 1,8M token di prova, `--max-steps 14`): loss LM 10,37 → 7,71, val 7,59, 17,7k
+  token/s, 16,5 GiB, carico degli esperti tra 0,35 e 1,9 della media. Dynamo superava il limite di 8 ricompilazioni
+  e tornava in eager: limite alzato a 64.
+
 ## Prossimo passo
 
-Noleggiare una RTX 4090 con almeno 100 GB di disco e lanciare, nell'ordine:
-`bash scripts/setup_linux_cuda.sh`, `ALBA_TEST_DEVICE=cuda python3 -m pytest tests -q` (include `tests/test_fla.py`,
-mai eseguito finora), `bash scripts/bench_sweep_cuda.sh`, poi `python3 -m alba_data all` (in `tmux`, su CPU,
-mentre la GPU è libera). Con il throughput misurato si conferma `total_tokens` (ora 4B; il tokenizer e gli shard
-vanno rifatti se cambia molto) e si scrive il report G2. Se i test FLA falliscono, il backend `torch` resta.
+1. Sull'istanza: finita la pulizia dell'italiano (quota 4B), rilanciare `run_data.sh` con `a4b5b61`+ per completare
+   tutti i gruppi a 5B, poi dedup, tokenizer, shard e report; scrivere `reports/02_dati_tokenizer.md` (Gate G2).
+2. Fase 3 ridotta (ablation brevi, da decidere sul throughput misurato) e poi il run da 5B token (~3 giorni).
