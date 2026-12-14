@@ -1,0 +1,30 @@
+# Phase 3, reduced ablation suite (python scripts/ablations.py run|summary). Why it is reduced: PROGRESS.md.
+# Every run is alba.train with configs/train.yaml plus the overrides below, on the same shards as phase 4.
+base_config: configs/train.yaml
+out_dir: runs/ablations
+tokens: 200_000_000               # per run (6x the proxy's 34M parameters)
+train:                            # alba.train overrides shared by every run
+  batch_tokens: 262144            # 64 windows of 4096: ~760 optimizer steps per run
+  micro_batch: 16                 # 32 x 4096 runs out of memory on the 4090
+  eval_every: 50
+  eval_windows_per_group: 8
+  ckpt_every_frac: 0.1
+  milestone_every_frac: 1.0
+  keep_last: 1
+proxy:                            # hidden 256: 25.6M unique parameters besides the token embedding, 34.0M in total
+  hidden_size: 256
+  linear_num_key_heads: 4
+  linear_num_value_heads: 8
+  num_attention_heads: 2
+  num_key_value_heads: 1
+  indexer_n_heads: 2
+  moe_intermediate_size: 112
+  shared_expert_intermediate_size: 112
+  hc_lowrank: 32
+runs:
+  - {name: base, seeds: [0, 1, 2]}                       # R = 3, 3:1, PLE 33k on layer 2, MoE 16 x top-4, MTP
+  - {name: r1, seeds: [0, 1, 2], model: {num_loops: 1}}  # same tokens
+  - {name: r1-compute, seeds: [0], model: {num_loops: 1}, equal_compute_with: base}   # same training FLOPs as base
+  - {name: ratio-7to1, seeds: [0], model: {full_attention_interval: 8}}
+  - {name: no-ple, seeds: [0], model: {ple_layer_ids: []}}
+  - {name: no-mtp, seeds: [0], model: {num_mtp_layers: 0}}
