@@ -282,6 +282,14 @@ finite base-s0/s1/s2 (val 2,0895 / 2,0818 / 2,0878) e r1-s0 aveva già scritto i
 copiati sul PC tutti i dati e i risultati delle prove base. Il trasferimento interrotto aveva lasciato un milestone
 di r1-s0 troncato (61 di 362 MB) con il nome vero: cancellato, e ora ogni file passa da `.part` (`5769556`).
 
+Nuova istanza (decisione dell'utente dopo la seconda caduta): RTX 4090, 16 core, 62 GB RAM, 100 GB di disco,
+stesso torch 2.14.1+cu132, triton 3.8.0, fla 0.6.1; 46 test verdi sulla GPU. Dati (10,08 GB, 69 file) e risultati
+delle prove finite caricati dal backup sul PC (circa 3,7 MB/s di upload) e verificati con sha256. Codice di
+training identico a quello delle prime prove (`git diff cc26d38 -- alba configs scripts/ablations.py` vuoto).
+r1-s0 ripresa dal passo 608 alle 16:35 UTC (righe di log oltre il 608 tolte), 80k token/s come prima; backup
+continuo sul PC lanciato come processo staccato da Claude Code, che sotto pressione di memoria aveva interrotto
+un caricamento.
+
 ## Prossimo passo
 
 1. Seguire le ablation (circa 10–11 ore), poi `python scripts/ablations.py summary` e il report G3
