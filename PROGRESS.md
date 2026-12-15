@@ -273,7 +273,14 @@ Provato in locale con un finto remoto (copia, nessuna ricopia, potatura, file cr
 L'istanza è tornata alle 09:19 UTC dopo un riavvio dell'host (`uptime -s`). base-s0 si era fermata alle 00:44:51
 UTC al passo 450 (ultimo checkpoint `step_000456.pt` alle 00:44:26), quindi l'host è caduto lì e la GPU è rimasta
 ferma circa 8,5 ore; dati (9,4 GB di token) e checkpoint intatti. Ablation ripartite alle 09:24:45 UTC nel tmux `abl`
-(log in append), ripresa dal passo 456 a 41k token/s. Backup continuo avviato su `F:\Alba-backup`.
+(log in append), ripresa dal passo 456 a 41k token/s. Backup continuo avviato su `F:\Alba-backup`
+(al primo avvio Git Bash trasformava `/workspace` in un percorso Windows e il backup non copiava niente pur
+segnando ok: corretto in `b41e2ef`).
+
+Seconda caduta dell'host alle 13:18 UTC (ultimo contatto riuscito; timeout di connessione dalle 13:35). Erano
+finite base-s0/s1/s2 (val 2,0895 / 2,0818 / 2,0878) e r1-s0 aveva già scritto il milestone finale in remoto;
+copiati sul PC tutti i dati e i risultati delle prove base. Il trasferimento interrotto aveva lasciato un milestone
+di r1-s0 troncato (61 di 362 MB) con il nome vero: cancellato, e ora ogni file passa da `.part` (`5769556`).
 
 ## Prossimo passo
 
