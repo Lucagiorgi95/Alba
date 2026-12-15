@@ -270,6 +270,11 @@ tentativo in `sync.log` ed esce se l'istanza è irraggiungibile da 30 minuti, se
 stato raggiunge il valore atteso. Destinazione scelta: `F:\Alba-backup` (dati 10 GB, checkpoint del pretraining).
 Provato in locale con un finto remoto (copia, nessuna ricopia, potatura, file cresciuti) e contro l'host offline.
 
+L'istanza è tornata alle 09:19 UTC dopo un riavvio dell'host (`uptime -s`). base-s0 si era fermata alle 00:44:51
+UTC al passo 450 (ultimo checkpoint `step_000456.pt` alle 00:44:26), quindi l'host è caduto lì e la GPU è rimasta
+ferma circa 8,5 ore; dati (9,4 GB di token) e checkpoint intatti. Ablation ripartite alle 09:24:45 UTC nel tmux `abl`
+(log in append), ripresa dal passo 456 a 41k token/s. Backup continuo avviato su `F:\Alba-backup`.
+
 ## Prossimo passo
 
 1. Seguire le ablation (circa 10–11 ore), poi `python scripts/ablations.py summary` e il report G3
