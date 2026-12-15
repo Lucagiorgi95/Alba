@@ -262,7 +262,8 @@ Ablation della Fase 3 avviate subito dopo (00:00 UTC del 15 dicembre, tmux `abl`
 
 Alle 07:58 UTC l'istanza non accettava più ssh (connessione chiusa prima del login); la console di vast.ai la dava
 «Running» ma offline, credito a posto. Ultimo contatto riuscito verso le 00:00 UTC: il vecchio controllo scartava
-gli errori di connessione, quindi l'ora della caduta non è nota. Dati tokenizzati e ablation esistevano solo
+gli errori di connessione; secondo l'email di vast.ai all'utente l'istanza è offline dalle 1:47 (ora
+italiana se l'email usa quella, cioè 00:47 UTC, circa 50 minuti dopo l'avvio delle ablation). Dati tokenizzati e ablation esistevano solo
 sull'istanza. Scritto `scripts/remote_sync.py`: gira sul PC, ogni 5 minuti copia per differenza i file remoti
 (uno stream tar per lotto, solo lettura dall'istanza), toglie i `step_*.pt` potati in remoto, scrive una riga per
 tentativo in `sync.log` ed esce se l'istanza è irraggiungibile da 30 minuti, se compare un errore nel log o se lo
