@@ -258,6 +258,17 @@ completamento ha tenuto lo 0,27% dei testi, meno dello 0,79–0,95% stimato in F
 
 Ablation della Fase 3 avviate subito dopo (00:00 UTC del 15 dicembre, tmux `abl`, `/workspace/logs/ablations.log`).
 
+## Host vast.ai offline e backup (15 dicembre 2026)
+
+Alle 07:58 UTC l'istanza non accettava più ssh (connessione chiusa prima del login); la console di vast.ai la dava
+«Running» ma offline, credito a posto. Ultimo contatto riuscito verso le 00:00 UTC: il vecchio controllo scartava
+gli errori di connessione, quindi l'ora della caduta non è nota. Dati tokenizzati e ablation esistevano solo
+sull'istanza. Scritto `scripts/remote_sync.py`: gira sul PC, ogni 5 minuti copia per differenza i file remoti
+(uno stream tar per lotto, solo lettura dall'istanza), toglie i `step_*.pt` potati in remoto, scrive una riga per
+tentativo in `sync.log` ed esce se l'istanza è irraggiungibile da 30 minuti, se compare un errore nel log o se lo
+stato raggiunge il valore atteso. Destinazione scelta: `F:\Alba-backup` (dati 10 GB, checkpoint del pretraining).
+Provato in locale con un finto remoto (copia, nessuna ricopia, potatura, file cresciuti) e contro l'host offline.
+
 ## Prossimo passo
 
 1. Seguire le ablation (circa 10–11 ore), poi `python scripts/ablations.py summary` e il report G3
