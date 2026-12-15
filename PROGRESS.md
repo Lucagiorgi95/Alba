@@ -290,8 +290,23 @@ r1-s0 ripresa dal passo 608 alle 16:35 UTC (righe di log oltre il 608 tolte), 80
 continuo sul PC lanciato come processo staccato da Claude Code, che sotto pressione di memoria aveva interrotto
 un caricamento.
 
+## Gate G3: ablation finite (15 dicembre 2026)
+
+Fine alle 23:13:47 UTC (`ablations exit 0`); report `reports/03_ablation.md`, tabella `reports/g3/`. Val loss
+(media sui 17 gruppi, 200M token, proxy da 34M):
+- base R = 3: 2,0864 ± 0,0041 (3 seed); R = 1 a pari token: 2,1133 ± 0,0030 (3 seed);
+- R = 1 a pari calcolo (328M token, 1 seed): 1,9868. **R = 3 non batte R = 1 a pari calcolo** (−0,10 per R = 1).
+- Senza PLE 2,1038 (PLE si tiene); 7:1 2,0904 (pari alla base, resta 3:1); senza MTP 2,0783 con il 17% di
+  throughput in più (1 seed ciascuno).
+Dopo la fine l'istanza `80.81.2.193` rifiuta la chiave ssh (23:20 UTC): riepilogo calcolato sul PC dai `.jsonl`
+copiati da `F:\Alba-backup` in `runs/ablations/` (fuori da git). Dati tokenizzati e checkpoint finali sono nel
+backup.
+
 ## Prossimo passo
 
-1. Seguire le ablation (circa 10–11 ore), poi `python scripts/ablations.py summary` e il report G3
-   (`reports/03_ablation.md`). Se R = 3 non batte R = 1 a pari calcolo, portare i numeri all'utente.
-2. Pretraining da 5B token con la config scelta (`configs/train.yaml`, circa 3 giorni).
+1. **Decisione dell'utente** (sezione 7 di `PROMPT.md`: le ablation cambiano la spec):
+   - loop: A) R = 3 come da spec, circa 3 giorni su 5B token; B) R = 1 su 5B token, circa 1,9 giorni;
+     C) R = 1 con circa 8B token in circa 3 giorni (servono circa 3 ore per altri dati). Tempi stimati.
+   - MTP: tenerlo o toglierlo nel pretraining.
+2. Nuova istanza (con il backup dei dati su `F:\Alba-backup`), backup continuo dei checkpoint con
+   `scripts/remote_sync.py`, poi il pretraining con la config scelta: oltre 12 ore, quindi solo dopo il sì dell'utente.
