@@ -42,15 +42,20 @@ class Remote:
         self.root = a.remote_root
 
     def run(self, cmd: str, timeout: float = 120) -> str:
-        p = subprocess.run(self.base + [f"printf '{BEGIN.decode().strip()}\\n'; {cmd}"],
-                           capture_output=True, timeout=timeout)
+        """Run `cmd` in the remote root. A missing root or path fails loudly instead of listing nothing."""
+        full = f"printf '{BEGIN.decode().strip()}\\n'; cd {self.root} || exit 97; {cmd}"
+        p = subprocess.run(self.base + [full], capture_output=True, timeout=timeout)
         out = p.stdout
         if BEGIN not in out:  # never got past the login: unreachable
             raise ConnectionError((p.stderr or b"").decode(errors="replace").strip()[-300:])
+        if p.returncode in (97, 98):
+            raise FileNotFoundError(f"remote {'root' if p.returncode == 97 else 'path'} missing: "
+                                    + out.split(BEGIN, 1)[1].decode(errors="replace").strip()[-200:])
         return out.split(BEGIN, 1)[1].decode(errors="replace")
 
     def list_files(self, paths: list[str]) -> dict[str, tuple[int, float]]:
-        out = self.run(f"cd {self.root} && find {' '.join(paths)} -type f ! -name '*.tmp' "
+        check = "".join(f"[ -e '{p}' ] || {{ echo '{p}'; exit 98; }}; " for p in paths)
+        out = self.run(check + f"find {' '.join(paths)} -type f ! -name '*.tmp' "
                        "-printf '%p\\t%s\\t%T@\\n' 2>/dev/null; true")
         files = {}
         for line in out.splitlines():
@@ -137,6 +142,9 @@ def main() -> int:
     ap.add_argument("--error-regex", default="Traceback|non-finite|OutOfMemory")
     ap.add_argument("--max-hours", type=float, default=72)
     a = ap.parse_args()
+    if not a.remote_root.startswith("/"):  # Git Bash rewrites /workspace into a Windows path
+        ap.error(f"--remote-root must be a POSIX path, got {a.remote_root!r} "
+                 "(from Git Bash, run with MSYS_NO_PATHCONV=1)")
 
     a.dest.mkdir(parents=True, exist_ok=True)
     logf = open(a.dest / "sync.log", "a", encoding="utf-8")
@@ -155,7 +163,7 @@ def main() -> int:
             probe = f"printf '%s\\n' \"$(tail -n1 {a.status_file} 2>/dev/null)\" \"$(uptime -s)\""
             if a.error_log:
                 probe += f"; grep -m1 -E '{a.error_regex}' {a.error_log} 2>/dev/null"
-            info = rem.run(f"cd {a.remote_root} && {{ {probe}; }}").splitlines()
+            info = rem.run(probe).splitlines()
             status = info[0] if info else ""
             booted = info[1] if len(info) > 1 else "?"
             error = "\n".join(info[2:]).strip()
