@@ -17,6 +17,7 @@ Only reads from the remote; nothing is uploaded. Needs ssh and tar on the path.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -83,8 +84,24 @@ class Remote:
                 raise ConnectionError("stream closed before the tar started")
             seen = seen[-len(BEGIN):] + b
         try:
+            # Each file goes to <name>.part and is renamed only once complete: a connection lost
+            # mid-file must not leave a truncated checkpoint under its real name.
             with tarfile.open(fileobj=p.stdout, mode="r|") as tf:
-                tf.extractall(dest, filter="data")
+                for m in tf:
+                    m = tarfile.data_filter(m, str(dest))  # rejects absolute paths, .., links out
+                    if not m.isfile():
+                        continue
+                    out = dest / m.name
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    part = out.with_name(out.name + ".part")
+                    src = tf.extractfile(m)
+                    with open(part, "wb") as f:
+                        while chunk := src.read(1 << 20):
+                            f.write(chunk)
+                    if part.stat().st_size != m.size:
+                        raise tarfile.ReadError(f"short file {m.name}")
+                    os.utime(part, (m.mtime, m.mtime))
+                    os.replace(part, out)
         finally:
             p.stdout.close()
             p.wait()
