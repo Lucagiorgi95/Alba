@@ -1,7 +1,7 @@
 # Stato di Alba
 
-Ultimo aggiornamento: 14 dicembre 2026, Fase 1 completata e Gate G1 chiuso per decisione dell'utente
-(`reports/01_modello_export.md`). Kernel FLA per la GDN scritti (`1ca6cc8`), da verificare su una GPU NVIDIA.
+Ultimo aggiornamento: 16 dicembre 2026. **Progetto in pausa per decisione dell'utente** dopo il Gate G3
+(`reports/03_ablation.md`): restano aperte le decisioni su loop e MTP (vedi «Progetto in pausa» in fondo).
 
 ## Fatto
 
@@ -301,6 +301,13 @@ Fine alle 23:13:47 UTC (`ablations exit 0`); report `reports/03_ablation.md`, ta
 Dopo la fine l'istanza `80.81.2.193` rifiuta la chiave ssh (23:20 UTC): riepilogo calcolato sul PC dai `.jsonl`
 copiati da `F:\Alba-backup` in `runs/ablations/` (fuori da git). Dati tokenizzati e checkpoint finali sono nel
 backup.
+
+## Progetto in pausa (16 dicembre 2026)
+
+L'utente ha messo in pausa il progetto dopo aver letto l'esito del G3, senza decidere su loop e MTP.
+Raccomandazione già data all'utente: opzione C (R = 1, circa 8B token) e niente MTP nel pretraining.
+Da controllare alla ripresa: che l'istanza vast.ai `80.81.2.193` sia spenta (dopo la fine rifiutava la chiave ssh).
+Nessun lavoro finché l'utente non riprende.
 
 ## Prossimo passo
 
